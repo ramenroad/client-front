@@ -4,7 +4,6 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import type { ActivityComponentType } from '@stackflow/react'
 import type { ActivityName } from '@/shared/navigation'
-import { ReviewFormFeature } from '@/features/review-form'
 import { Screen } from './Screen'
 
 /**
@@ -50,6 +49,7 @@ const RamenyaByRegionPage = lazy(() => import('@/pages/ramenya-by-region'))
 const RamenyaDetailPage = lazy(() => import('@/pages/ramenya-detail'))
 const RegisterNicknamePage = lazy(() => import('@/pages/register-nickname'))
 const ReviewImagesPage = lazy(() => import('@/pages/review-images'))
+const ReviewFormFeature = lazy(() => import('@/features/review-form').then((module) => ({ default: module.ReviewFormFeature })))
 const ReviewListPage = lazy(() => import('@/pages/review-list'))
 const UserReviewsPage = lazy(() => import('@/pages/user-reviews'))
 const WithdrawPage = lazy(() => import('@/pages/withdraw'))
