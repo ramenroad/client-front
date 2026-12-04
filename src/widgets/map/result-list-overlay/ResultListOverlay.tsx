@@ -405,7 +405,7 @@ const MapDetailSheetContent = <T,>({
       <DetailContentArea>
         <ThumbnailContainer>
           {content.thumbnailUrl ? (
-            <MarketThumbnail src={content.thumbnailUrl} alt={content.name} />
+            <MarketThumbnail src={content.thumbnailUrl} alt={content.name} loading="eager" fetchPriority="high" />
           ) : (
             <EmptyThumbnail src={storeImage} alt="" />
           )}
