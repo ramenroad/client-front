@@ -3,7 +3,7 @@ import { BridgeMethods, has, invoke } from '@/shared/bridge'
 import { createSiteUrl, DEFAULT_SHARE_IMAGE_URL } from '@/shared/config'
 import { useToast } from '@/shared/ui/toast'
 import { copyToClipboard } from './clipboard'
-import { ensureKakaoInitialized } from './kakao-sdk'
+import { ensureKakaoInitialized, preloadKakaoSdk } from './kakao-sdk'
 
 export type ShareType = 'kakao' | 'url' | 'more'
 
@@ -154,9 +154,18 @@ export const useShare = (content: ShareContent) => {
     }
   }
 
+  const openShare = () => {
+    // 앱은 네이티브 SDK로 공유해서 웹 SDK가 필요 없다.
+    if (!has(BridgeMethods.kakaoShare)) {
+      preloadKakaoSdk()
+    }
+
+    setIsShareOpen(true)
+  }
+
   return {
     isShareOpen,
-    openShare: () => setIsShareOpen(true),
+    openShare,
     closeShare: () => setIsShareOpen(false),
     handleShare,
   }

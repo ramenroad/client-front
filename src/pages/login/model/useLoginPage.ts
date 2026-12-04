@@ -1,11 +1,14 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useAppNavigate } from '@/shared/navigation'
 import { isOAuthProviderConfigured, startOAuthLogin, type OAuthProvider } from '@/features/auth'
+import { preloadKakaoSdk } from '@/shared/lib/kakao-sdk'
 import { useToast } from '@/shared/ui/toast'
 
 export const useLoginPage = () => {
   const navigate = useAppNavigate()
   const { openToast } = useToast()
+
+  useEffect(preloadKakaoSdk, [])
 
   const handleLogin = useCallback(
     async (provider: OAuthProvider) => {
