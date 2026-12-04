@@ -1,4 +1,4 @@
-const IDLE_FALLBACK_DELAY_MS = 200
+const IDLE_FALLBACK_DELAY_MS = 100
 
 /**
  * 브라우저가 한가해지면 task를 실행하고, 예약을 취소하는 함수를 돌려준다.

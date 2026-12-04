@@ -5,9 +5,10 @@ import { stackflow } from '@stackflow/react'
 import '@stackflow/plugin-basic-ui/index.css'
 import { readAppEnv } from '@/shared/app-env'
 import { initializeNavigator } from '@/shared/navigation'
-import { activityComponents } from './activities'
+import { activityChunkPreloads, activityComponents } from './activities'
 import { bridgePlugin } from './bridgePlugin'
 import { stackConfig } from './config'
+import { scheduleChunkPreload } from './preload'
 
 const { Stack, actions, stepActions } = stackflow({
   config: stackConfig,
@@ -29,5 +30,7 @@ const { Stack, actions, stepActions } = stackflow({
 
 // 화면 코드와 브리지 리스너가 같은 네비게이션 구현을 쓰도록 액션을 주입한다(initializeHttpAuth와 동일 패턴).
 initializeNavigator({ actions, stepActions })
+
+scheduleChunkPreload(activityChunkPreloads)
 
 export { Stack }

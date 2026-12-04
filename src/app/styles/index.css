@@ -69,6 +69,19 @@
   --radius-16: 16px;
   --radius-20: 20px;
   --radius-24: 24px;
+
+  /* 금방 끝나는 로딩에서는 로더가 보이지 않게 늦게 띄운다. */
+  --animate-delayed-in: delayed-in 150ms ease-out 350ms both;
+
+  @keyframes delayed-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 @utility flex-center {
