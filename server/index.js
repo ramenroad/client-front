@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const DIST_DIR = process.env.DIST_DIR ? path.resolve(process.env.DIST_DIR) : path.resolve(__dirname, '../dist')
+const ASSETS_DIR = path.join(DIST_DIR, 'assets')
 const INDEX_HTML = path.join(DIST_DIR, 'index.html')
 const PORT = Number(process.env.PORT) || 3000
 const SITE_ORIGIN = 'https://ra-ising.com'
@@ -92,7 +93,69 @@ const fetchRamenyaDetail = async (id) => {
 
 const sendHtml = (res, html) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
+  // HTML이 캐시에 남으면 배포 뒤에도 이전 해시의 자산을 가리킨다. 매번 서버에 확인하게 한다.
+  res.setHeader('Cache-Control', 'no-cache')
   res.send(html)
+}
+
+// 앞에 둔 것을 먼저 고른다.
+const ENCODINGS = [
+  { name: 'br', extension: '.br' },
+  { name: 'gzip', extension: '.gz' },
+]
+
+const listFiles = (dir) =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const entryPath = path.join(dir, entry.name)
+    return entry.isDirectory() ? listFiles(entryPath) : [entryPath]
+  })
+
+// 빌드(vite.config.ts의 precompress)가 만들어 둔 압축본을 URL 경로별로 모은다.
+// 요청마다 파일이 있는지 확인하지 않으려고 기동할 때 한 번만 훑는다.
+const collectPrecompressed = () => {
+  const files = new Set(listFiles(DIST_DIR))
+  const variants = new Map()
+
+  files.forEach((file) => {
+    const encodings = ENCODINGS.filter(({ extension }) => files.has(`${file}${extension}`))
+
+    if (encodings.length > 0) {
+      variants.set(`/${path.relative(DIST_DIR, file).split(path.sep).join('/')}`, encodings)
+    }
+  })
+
+  return variants
+}
+
+const acceptsEncoding = (header, name) =>
+  header.split(',').some((part) => {
+    const [token, ...params] = part.split(';').map((value) => value.trim().toLowerCase())
+    const quality = params.find((param) => param.startsWith('q='))
+
+    return token === name && (!quality || Number(quality.slice(2)) > 0)
+  })
+
+const servePrecompressed = (variants) => (req, res, next) => {
+  const encodings = variants.get(req.path)
+
+  if (!encodings || (req.method !== 'GET' && req.method !== 'HEAD')) {
+    next()
+    return
+  }
+
+  res.vary('Accept-Encoding')
+
+  const accepted = String(req.headers['accept-encoding'] || '')
+  const encoding = encodings.find(({ name }) => acceptsEncoding(accepted, name))
+
+  if (encoding) {
+    // express.static은 Content-Type이 이미 있으면 확장자로 다시 정하지 않는다. 압축본이 octet-stream으로 나가지 않게 원본 확장자로 먼저 정한다.
+    res.type(path.extname(req.path))
+    res.setHeader('Content-Encoding', encoding.name)
+    req.url = `${req.path}${encoding.extension}`
+  }
+
+  next()
 }
 
 export const createApp = () => {
@@ -103,6 +166,18 @@ export const createApp = () => {
     const detail = await fetchRamenyaDetail(req.params.id)
     sendHtml(res, detail ? buildDetailHtml(detail, req.params.id) : template)
   })
+
+  app.use(servePrecompressed(collectPrecompressed()))
+
+  app.use(
+    '/assets',
+    // 파일 이름에 내용 해시가 들어 있어 내용이 바뀌면 주소도 바뀐다. 그래서 재검증 없이 1년 동안 캐시하게 한다.
+    express.static(ASSETS_DIR, { index: false, immutable: true, maxAge: '1y' }),
+    // 없는 해시를 SPA fallback의 HTML로 답하면 스크립트 자리에 HTML이 들어간다.
+    (_req, res) => {
+      res.status(404).end()
+    },
+  )
 
   // 정적 자산 서빙 (index.html은 위/아래에서 직접 처리하므로 자동 인덱스 비활성화)
   app.use(express.static(DIST_DIR, { index: false }))

@@ -1,11 +1,55 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
+import { defineConfig, type Plugin } from 'vite'
+
+const COMPRESSIBLE_FILE = /\.(?:js|css|svg|json|xml|txt)$/
+const MIN_COMPRESS_BYTES = 1024
+
+const listFiles = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const entryPath = join(dir, entry.name)
+    return entry.isDirectory() ? listFiles(entryPath) : [entryPath]
+  })
+
+// 운영 컨테이너는 express만 설치해서 압축 미들웨어를 쓸 수 없다. 빌드할 때 .br과 .gz를 만들어 두면 server/index.js가 골라서 내보낸다.
+const precompress = (): Plugin => ({
+  name: 'raising:precompress',
+  apply: 'build',
+  writeBundle(options) {
+    if (!options.dir) {
+      return
+    }
+
+    listFiles(options.dir)
+      .filter((file) => COMPRESSIBLE_FILE.test(file))
+      .forEach((file) => {
+        const source = readFileSync(file)
+
+        if (source.length < MIN_COMPRESS_BYTES) {
+          return
+        }
+
+        writeFileSync(
+          `${file}.br`,
+          brotliCompressSync(source, {
+            params: {
+              [constants.BROTLI_PARAM_QUALITY]: constants.BROTLI_MAX_QUALITY,
+              [constants.BROTLI_PARAM_SIZE_HINT]: source.length,
+            },
+          }),
+        )
+        writeFileSync(`${file}.gz`, gzipSync(source, { level: constants.Z_BEST_COMPRESSION }))
+      })
+  },
+})
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [tailwindcss(), react()],
+  plugins: [tailwindcss(), react(), precompress()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
