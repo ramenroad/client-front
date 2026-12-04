@@ -1,4 +1,3 @@
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
 @import "tailwindcss";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -52,7 +51,7 @@
   --color-on-brand: #ffffff;
 
   --font-sans: "Spoqa Han Sans Neo", sans-serif;
-  --font-pretendard: "Pretendard", sans-serif;
+  --font-pretendard: "Pretendard Variable", "Pretendard", sans-serif;
 
   --font-weight-thin: 100;
   --font-weight-light: 300;
@@ -69,6 +68,19 @@
   --radius-16: 16px;
   --radius-20: 20px;
   --radius-24: 24px;
+
+  /* 금방 끝나는 로딩에서는 로더가 보이지 않게 늦게 띄운다. */
+  --animate-delayed-in: delayed-in 150ms ease-out 350ms both;
+
+  @keyframes delayed-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 @utility flex-center {
@@ -323,7 +335,7 @@
 
 @layer base {
   :root {
-    font-family: "Pretendard", sans-serif;
+    font-family: "Pretendard Variable", "Pretendard", sans-serif;
     line-height: 1.5;
     font-weight: 400;
 

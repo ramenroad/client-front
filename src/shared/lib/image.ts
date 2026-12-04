@@ -1,5 +1,3 @@
-import heic2any from 'heic2any'
-
 const MOBILE_DEVICE_REGEX = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i
 const HEIC_EXTENSION_REGEX = /\.heic$/i
 const JPEG_MIME_TYPE = 'image/jpeg'
@@ -23,6 +21,8 @@ export const convertHeicToJpeg = async (file: File): Promise<File> => {
   }
 
   try {
+    // 변환기가 1.3MB라서 HEIC 파일을 고른 때에만 받는다.
+    const { default: heic2any } = await import('heic2any')
     const convertedBlob = await heic2any({
       blob: file,
       toType: JPEG_MIME_TYPE,

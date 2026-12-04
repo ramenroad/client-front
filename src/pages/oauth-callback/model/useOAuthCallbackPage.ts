@@ -24,6 +24,7 @@ import {
 } from '@/features/auth'
 import type { ApiError } from '@/shared/api'
 import { isInApp } from '@/shared/bridge'
+import { preloadKakaoSdk } from '@/shared/lib/kakao-sdk'
 import { useToast } from '@/shared/ui/toast'
 
 type OAuthCallbackStatus = 'loading' | 'email_conflict' | 'withdrawn' | 'error'
@@ -224,6 +225,13 @@ export const useOAuthCallbackPage = () => {
     navigate,
     provider,
   ])
+
+  // 로딩이 끝나고 남는 화면은 전부 로그인 버튼을 다시 보여 준다.
+  useEffect(() => {
+    if (status !== 'loading') {
+      preloadKakaoSdk()
+    }
+  }, [status])
 
   // 로그인 페이지(useLoginPage)와 같은 가드/피드백을 둔다 — 기존에는 반환값을 버려서(void), 설정 누락이나
   // SDK 로드 실패로 이동을 못 해도 아무 안내 없이 화면이 그대로였다.

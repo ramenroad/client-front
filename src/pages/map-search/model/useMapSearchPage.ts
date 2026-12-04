@@ -339,7 +339,8 @@ export const useMapSearchPage = () => {
   const [keyword, setKeyword] = useState(initialKeyword)
   const [searchKeyword, setSearchKeyword] = useState(initialKeyword)
   const [searchArea, setSearchArea] = useState<SearchArea | null>(() => getInitialArea(searchParams))
-  const [viewport, setViewport] = useState<MapViewportSnapshot | null>(null)
+  // 지도가 멈출 때마다 바뀌지만 콜백에서만 읽는다. state로 두면 팬할 때마다 화면 전체가 다시 그려진다.
+  const viewportRef = useRef<MapViewportSnapshot | null>(null)
   const [needsRefresh, setNeedsRefresh] = useState(false)
   const [currentLocation, setCurrentLocation] = useState<Coordinate | null>(null)
   const [focusRequest, setFocusRequest] = useState<NaverMapFocusRequest | null>(null)
@@ -489,11 +490,19 @@ export const useMapSearchPage = () => {
     searchQuery.data,
     trimmedKeyword,
   ])
-  // 면제 대상은 URL의 selectedId만 쓴다. effectiveSelectedId는 이 리스트에서 유도되므로(autoFocus) 순환한다.
-  const ramenyaList = useMemo(
-    () => filterMapRamenyas(rawRamenyaList, filterOptions, currentLocation, selectedId),
-    [currentLocation, filterOptions, rawRamenyaList, selectedId],
+  const filteredRamenyaList = useMemo(
+    () => filterMapRamenyas(rawRamenyaList, filterOptions, currentLocation),
+    [currentLocation, filterOptions, rawRamenyaList],
   )
+  // 면제 대상은 URL의 selectedId만 쓴다. effectiveSelectedId는 이 리스트에서 유도되므로(autoFocus) 순환한다.
+  // 고른 매장이 이미 목록에 있으면 같은 배열을 돌려준다. 고를 때마다 새 배열을 만들면 마커 전체가 지워졌다가 다시 만들어진다.
+  const ramenyaList = useMemo(() => {
+    if (!selectedId || filteredRamenyaList.some((ramenya) => getRamenyaId(ramenya) === selectedId)) {
+      return filteredRamenyaList
+    }
+
+    return filterMapRamenyas(rawRamenyaList, filterOptions, currentLocation, selectedId)
+  }, [currentLocation, filterOptions, filteredRamenyaList, rawRamenyaList, selectedId])
 
   const autoFocusRamenya = useMemo(() => {
     if (!isGlobalSearchResult || selectedId) {
@@ -733,12 +742,12 @@ export const useMapSearchPage = () => {
   }, [searchParams])
 
   const handleMapReady = useCallback((nextViewport: MapViewportSnapshot) => {
-    setViewport(nextViewport)
+    viewportRef.current = nextViewport
     setSearchArea((prev) => prev ?? createSearchAreaFromViewport(nextViewport))
   }, [])
 
   const handleMapIdle = useCallback((nextViewport: MapViewportSnapshot) => {
-    setViewport(nextViewport)
+    viewportRef.current = nextViewport
 
     if (isFirstIdleRef.current) {
       isFirstIdleRef.current = false
@@ -759,6 +768,8 @@ export const useMapSearchPage = () => {
   }, [])
 
   const handleRefresh = useCallback(() => {
+    const viewport = viewportRef.current
+
     if (!viewport) {
       return
     }
@@ -771,11 +782,12 @@ export const useMapSearchPage = () => {
     syncSearchAreaToUrl(nextArea, viewport.zoom, {
       enableMapScopedSearch: true,
     })
-  }, [syncSearchAreaToUrl, viewport])
+  }, [syncSearchAreaToUrl])
 
   const handleKeywordSelect = useCallback(
     (nextKeyword: string, isNearBy?: boolean) => {
       const normalizedKeyword = nextKeyword.trim()
+      const viewport = viewportRef.current
 
       // 이 검색어 변경은 지도 자체 동기화임을 표시 → 위 외부-네비게이션 effect가 무시(중복 동기화 방지).
       lastSyncedKeywordRef.current = normalizedKeyword
@@ -810,10 +822,11 @@ export const useMapSearchPage = () => {
         { replace: true },
       )
     },
-    [setSearchParams, viewport],
+    [setSearchParams],
   )
 
   const handleKeywordClear = useCallback(() => {
+    const viewport = viewportRef.current
     const nextArea = viewport ? createSearchAreaFromViewport(viewport) : searchArea
 
     // 검색어와 위치를 모두 지도 자체 동기화로 표시한다. 위치 키를 빼먹으면 아래에서 쓴 URL을 외부 진입으로
@@ -854,7 +867,7 @@ export const useMapSearchPage = () => {
         }),
       { replace: true },
     )
-  }, [searchArea, setSearchParams, viewport])
+  }, [searchArea, setSearchParams])
 
   const handleCurrentLocationClick = useCallback(async () => {
     if (!navigator.geolocation) {
@@ -864,6 +877,7 @@ export const useMapSearchPage = () => {
 
     try {
       const nextLocation = await getCurrentPosition()
+      const viewport = viewportRef.current
       const nextArea = {
         latitude: nextLocation.latitude,
         longitude: nextLocation.longitude,
@@ -883,7 +897,7 @@ export const useMapSearchPage = () => {
     } catch {
       openToast('현재 위치를 확인하지 못했습니다. 위치 권한을 확인해주세요.', undefined, 'error')
     }
-  }, [initialZoom, openToast, searchArea, syncSearchAreaToUrl, viewport])
+  }, [initialZoom, openToast, searchArea, syncSearchAreaToUrl])
 
   const handleMapFocusMove = useCallback(() => {
     suppressNextIdleRef.current = true
@@ -959,12 +973,14 @@ export const useMapSearchPage = () => {
     }
 
     // 저장 모드 해제: 지금 보고 있는 지도 영역 기준으로 주변 매장을 다시 검색한다.
+    const viewport = viewportRef.current
+
     if (viewport) {
       const nextArea = createSearchAreaFromViewport(viewport)
       setSearchArea(nextArea)
       syncSearchAreaToUrl(nextArea, viewport.zoom, { enableMapScopedSearch: true })
     }
-  }, [isSignIn, setSearchParams, syncSearchAreaToUrl, viewport])
+  }, [isSignIn, setSearchParams, syncSearchAreaToUrl])
 
   const handleCloseLoginModal = useCallback(() => {
     setIsLoginModalOpen(false)

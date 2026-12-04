@@ -238,7 +238,7 @@ const ThumbnailSection = ({ detail }: { detail: RamenyaDetail }) => {
   return (
     <ThumbnailContainer>
       {detail.thumbnailUrl ? (
-        <MarketThumbnail src={detail.thumbnailUrl} alt={detail.name} />
+        <MarketThumbnail src={detail.thumbnailUrl} alt={detail.name} loading="eager" fetchPriority="high" />
       ) : (
         <EmptyThumbnail src={storeImage} alt="" />
       )}
