@@ -39,6 +39,7 @@ import render from '@/shared/ui/render'
 import { ShareModal } from '@/shared/ui/share-modal'
 import { TopBar } from '@/shared/ui/top-bar'
 import { useShare } from '@/shared/lib/useShare'
+import { useEagerImagesNearScrollArea } from './model/useEagerImagesNearScrollArea'
 import { useResultListOverlay } from './model/useResultListOverlay'
 
 export interface ResultListItem<T> {
@@ -283,7 +284,15 @@ const ResultListRowBase = <T,>({
   onOpenSelected,
   onBookmarkToggle,
 }: ResultListRowProps<T>) => {
-  const itemRef = useMemo(() => registerItemRef(item.id), [item.id, registerItemRef])
+  const setElement = useEagerImagesNearScrollArea()
+  const registerItem = useMemo(() => registerItemRef(item.id), [item.id, registerItemRef])
+  const handleRef = useCallback(
+    (node: unknown) => {
+      setElement(node)
+      registerItem(node)
+    },
+    [registerItem, setElement],
+  )
 
   const handleClick = () => {
     if (isSelected) {
@@ -295,7 +304,7 @@ const ResultListRowBase = <T,>({
   }
 
   return (
-    <ListItem ref={itemRef}>
+    <ListItem ref={handleRef}>
       <RamenyaCard
         _id={item.id}
         name={item.name}
@@ -309,6 +318,7 @@ const ResultListRowBase = <T,>({
         businessHours={item.businessHours}
         isSelected={isSelected}
         currentLocation={currentLocation}
+        thumbnailLoading={isSelected ? 'eager' : undefined}
         actionSlot={
           onBookmarkToggle && (
             <BookmarkToggleButton

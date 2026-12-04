@@ -85,6 +85,8 @@ interface RamenyaCardProps extends RamenyaCardItem {
   isSelected?: boolean
   currentLocation?: Coordinate | null
   width?: number | string
+  /** 썸네일을 받는 시점. 생략하면 화면에 가까워질 때 받는다. */
+  thumbnailLoading?: 'eager' | 'lazy'
   /** 카드 우측 상단(매장명 행)에 표시할 액션 영역. 클릭 이벤트는 슬롯에서 stopPropagation으로 차단해야 한다. */
   actionSlot?: ReactNode
   onClick?: () => void
@@ -106,6 +108,7 @@ export const RamenyaCard = ({
   isSelected,
   currentLocation,
   width,
+  thumbnailLoading,
   actionSlot,
   onClick,
 }: RamenyaCardProps) => {
@@ -159,6 +162,7 @@ export const RamenyaCard = ({
           data-has-image={Boolean(thumbnailUrl)}
           data-map-card={Boolean(isMapCard)}
           alt={name ? `${name} 대표 이미지` : '라멘야 대표 이미지'}
+          loading={thumbnailLoading}
         />
         <RamenyaInformationWrapper>
           <RamenyaDescriptionHeader>

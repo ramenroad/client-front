@@ -6,6 +6,23 @@ type ExtendableProps = { className?: string };
 
 const mergeClassName = (baseClassName = "", className?: string) => twMerge(baseClassName, className ?? "");
 
+// undefined로 넘어온 prop이 기본값을 지우지 않게 한다.
+const applyDefaultProps = <Props extends object>(defaultProps: Partial<Props> | undefined, props: Props): Props => {
+  if (!defaultProps) {
+    return props;
+  }
+
+  const merged: Record<string, unknown> = { ...defaultProps, ...props };
+
+  for (const [key, value] of Object.entries(defaultProps)) {
+    if (merged[key] === undefined) {
+      merged[key] = value;
+    }
+  }
+
+  return merged as Props;
+};
+
 const createPrimitive = <Tag extends IntrinsicTag>(
   tag: Tag,
   baseClassName = "",
@@ -13,8 +30,7 @@ const createPrimitive = <Tag extends IntrinsicTag>(
 ) => {
   const Primitive = forwardRef<unknown, ComponentPropsWithoutRef<Tag>>(({ className, ...props }, ref) =>
     createElement(tag, {
-      ...defaultProps,
-      ...(props as ComponentPropsWithoutRef<Tag>),
+      ...applyDefaultProps(defaultProps, props as ComponentPropsWithoutRef<Tag>),
       ref,
       className: mergeClassName(baseClassName, className as string | undefined),
     }),
