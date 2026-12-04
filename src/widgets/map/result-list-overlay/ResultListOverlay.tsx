@@ -1,5 +1,5 @@
 import storeImage from '@/assets/images/store.png'
-import { Fragment, useCallback, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { Fragment, memo, useCallback, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { useAppNavigate } from '@/shared/navigation'
 import {
   checkBusinessStatus,
@@ -112,6 +112,8 @@ type CalendarAddRamenya = {
 
 const MAP_RESULT_SCROLL_STORAGE_KEY = 'mapResultListScrollTop'
 
+const EMPTY_REVIEWS: Review[] = []
+
 const getStoredScrollTop = (): number => {
   if (typeof window === 'undefined') {
     return 0
@@ -139,7 +141,7 @@ export const ResultListOverlay = <T,>({
   currentLocation,
   filterOptions,
   detail,
-  detailReviews = [],
+  detailReviews = EMPTY_REVIEWS,
   detailId,
   isDetailOpen,
   isDetailLoading = false,
@@ -191,15 +193,13 @@ export const ResultListOverlay = <T,>({
     node.scrollTop = listScrollTopRef.current
   }, [])
 
-  const handleItemClick = (item: ResultListItem<T>) => {
-    if (selectedId === item.id) {
+  const handleOpenSelected = useCallback(
+    (item: ResultListItem<T>) => {
       rememberListScrollTop()
       onOpenDetail(item.ramenya)
-      return
-    }
-
-    onSelect(item.ramenya)
-  }
+    },
+    [onOpenDetail, rememberListScrollTop],
+  )
 
   const handleDetailPageOpen = useCallback(
     (id: string) => {
@@ -240,41 +240,17 @@ export const ResultListOverlay = <T,>({
           {isListCollapsed ? null : (
             <ListContentArea ref={handleListContentRef} onScroll={rememberListScrollTop} {...contentDragProps}>
               {items.map((item) => (
-                <ListItem key={item.id} ref={registerItemRef(item.id)}>
-                  <RamenyaCard
-                    _id={item.id}
-                    name={item.name}
-                    address={item.address}
-                    latitude={item.latitude}
-                    longitude={item.longitude}
-                    genre={item.genre}
-                    thumbnailUrl={item.thumbnailUrl}
-                    rating={item.rating}
-                    reviewCount={item.reviewCount}
-                    businessHours={item.businessHours}
-                    isSelected={selectedId === item.id}
-                    currentLocation={currentLocation}
-                    actionSlot={
-                      onBookmarkToggle && (
-                        <BookmarkToggleButton
-                          type="button"
-                          aria-pressed={Boolean(bookmarkedIds?.has(item.id))}
-                          aria-label={bookmarkedIds?.has(item.id) ? `${item.name} 저장 해제` : `${item.name} 저장`}
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            onBookmarkToggle(item.id)
-                          }}
-                        >
-                          <IconBookmark active={Boolean(bookmarkedIds?.has(item.id))} />
-                        </BookmarkToggleButton>
-                      )
-                    }
-                    onClick={() => handleItemClick(item)}
-                  />
-                  <LineWrapper>
-                    <Line />
-                  </LineWrapper>
-                </ListItem>
+                <ResultListRow
+                  key={item.id}
+                  item={item}
+                  isSelected={selectedId === item.id}
+                  isBookmarked={Boolean(bookmarkedIds?.has(item.id))}
+                  currentLocation={currentLocation}
+                  registerItemRef={registerItemRef}
+                  onSelect={onSelect}
+                  onOpenSelected={handleOpenSelected}
+                  onBookmarkToggle={onBookmarkToggle}
+                />
               ))}
 
               {items.length === 0 && <NoStoreBox type="map" />}
@@ -285,6 +261,80 @@ export const ResultListOverlay = <T,>({
     </OverlayContainer>
   )
 }
+
+interface ResultListRowProps<T> {
+  item: ResultListItem<T>
+  isSelected: boolean
+  isBookmarked: boolean
+  currentLocation?: Coordinate | null
+  registerItemRef: (id: string) => (node: unknown) => void
+  onSelect: (item: T) => void
+  onOpenSelected: (item: ResultListItem<T>) => void
+  onBookmarkToggle?: (ramenyaId: string) => void
+}
+
+const ResultListRowBase = <T,>({
+  item,
+  isSelected,
+  isBookmarked,
+  currentLocation,
+  registerItemRef,
+  onSelect,
+  onOpenSelected,
+  onBookmarkToggle,
+}: ResultListRowProps<T>) => {
+  const itemRef = useMemo(() => registerItemRef(item.id), [item.id, registerItemRef])
+
+  const handleClick = () => {
+    if (isSelected) {
+      onOpenSelected(item)
+      return
+    }
+
+    onSelect(item.ramenya)
+  }
+
+  return (
+    <ListItem ref={itemRef}>
+      <RamenyaCard
+        _id={item.id}
+        name={item.name}
+        address={item.address}
+        latitude={item.latitude}
+        longitude={item.longitude}
+        genre={item.genre}
+        thumbnailUrl={item.thumbnailUrl}
+        rating={item.rating}
+        reviewCount={item.reviewCount}
+        businessHours={item.businessHours}
+        isSelected={isSelected}
+        currentLocation={currentLocation}
+        actionSlot={
+          onBookmarkToggle && (
+            <BookmarkToggleButton
+              type="button"
+              aria-pressed={isBookmarked}
+              aria-label={isBookmarked ? `${item.name} 저장 해제` : `${item.name} 저장`}
+              onClick={(event) => {
+                event.stopPropagation()
+                onBookmarkToggle(item.id)
+              }}
+            >
+              <IconBookmark active={isBookmarked} />
+            </BookmarkToggleButton>
+          )
+        }
+        onClick={handleClick}
+      />
+      <LineWrapper>
+        <Line />
+      </LineWrapper>
+    </ListItem>
+  )
+}
+
+// 시트를 끄는 동안에는 높이만 바뀌는데 매 프레임 32개 행을 다시 그리고 있었다. 바뀐 행만 다시 그린다.
+const ResultListRow = memo(ResultListRowBase) as typeof ResultListRowBase
 
 const createDetailContent = <T,>({
   id,
@@ -327,7 +377,7 @@ const createDetailContent = <T,>({
   }
 }
 
-const MapDetailSheetContent = <T,>({
+const MapDetailSheetContentBase = <T,>({
   ReviewCard,
   id,
   selectedItem,
@@ -592,6 +642,8 @@ const MapDetailSheetContent = <T,>({
     </>
   )
 }
+
+const MapDetailSheetContent = memo(MapDetailSheetContentBase) as typeof MapDetailSheetContentBase
 
 const MapReviewSection = ({
   ReviewCard,
