@@ -15,6 +15,7 @@ import {
 import { useAuthSession, useGoToLogin } from '@/entities/session/model'
 import { useImageUpload, type UploadImageValue } from '@/shared/lib/useImageUpload'
 import { useToast } from '@/shared/ui/toast'
+import { reportExpResult, withExpToastMessage } from '@/entities/level/model'
 
 export const useCommunityWritePage = () => {
   const navigate = useAppNavigate()
@@ -50,8 +51,8 @@ export const useCommunityWritePage = () => {
   }, [isEditMode, boardQuery.data])
 
   const createBoardMutation = useCreateCommunityBoardMutation({
-    onSuccess: () => {
-      openToast('게시글이 등록됐어요.')
+    onSuccess: (response) => {
+      openToast(withExpToastMessage('게시글이 등록됐어요.', reportExpResult(response)))
       queryClient.invalidateQueries({ queryKey: communityQueryKeys.all })
       navigate('/community')
     },

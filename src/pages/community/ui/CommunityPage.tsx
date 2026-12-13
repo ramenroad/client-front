@@ -2,6 +2,7 @@ import { CommunityBoardCard } from '@/entities/community/ui'
 import { IconNotification, IconWriteButton } from '@/shared/ui/icon'
 import render from '@/shared/ui/render'
 import { useCommunityPage } from '../model/useCommunityPage'
+import { LevelBadge } from '@/entities/level/ui'
 
 const CommunityPage = () => {
   const {
@@ -61,7 +62,11 @@ const CommunityPage = () => {
           {!isLoading && !isError && displayedBoards.length === 0 ? <StatusBox>아직 등록된 게시글이 없어요.</StatusBox> : null}
 
           {displayedBoards.map((board) => (
-            <CommunityBoardCard key={board._id} board={board} />
+            <CommunityBoardCard
+              key={board._id}
+              board={board}
+              authorAddon={board.userId ? <LevelBadge level={board.userId.level} /> : null}
+            />
           ))}
           <ObserverTarget ref={observerRef} />
         </BoardList>

@@ -1,11 +1,11 @@
 import { useApiMutation, type ApiMutationOptions } from '@/shared/api'
-import type { CreateReviewRequest } from '../model'
+import type { CreateReviewRequest, CreateReviewResponse } from '../model'
 import { reviewMutationKeys } from './query-keys'
 import { reviewApi } from './requests'
 import type { UpdateReviewVariables } from './types'
 
-export function useCreateReviewMutation(options?: ApiMutationOptions<void, CreateReviewRequest>) {
-  return useApiMutation<void, CreateReviewRequest>(reviewApi.create, {
+export function useCreateReviewMutation(options?: ApiMutationOptions<CreateReviewResponse, CreateReviewRequest>) {
+  return useApiMutation<CreateReviewResponse, CreateReviewRequest>(reviewApi.create, {
     mutationKey: reviewMutationKeys.create(),
     ...options,
   })

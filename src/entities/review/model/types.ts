@@ -22,7 +22,14 @@ export type ReviewAuthor = {
   profileImageUrl: string
   avgReviewRating: number
   reviewCount: number
+  /** 작성자 레벨 (레벨 기능 이전 서버 응답에는 없음) */
+  level?: number
 }
+
+/** 리뷰 작성 응답. exp는 XP 지급 결과 (`entities/level`의 pickExpResult로 해석) */
+export type CreateReviewResponse = {
+  exp?: unknown
+} | undefined
 
 export type Review = {
   _id: Id

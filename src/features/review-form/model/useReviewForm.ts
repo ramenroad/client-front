@@ -9,6 +9,7 @@ import {
   useUpdateReviewMutation,
 } from '@/entities/review/api'
 import { useAuthSession, useGoToLogin } from '@/entities/session/model'
+import { reportExpResult, withExpToastMessage } from '@/entities/level/model'
 import { useImageUpload } from '@/shared/lib/useImageUpload'
 import { useToast } from '@/shared/ui/toast'
 import { MAX_REVIEW_IMAGES, MIN_REVIEW_LENGTH, REVIEW_FORM_COPY } from './constants'
@@ -245,6 +246,8 @@ export const useReviewForm = ({ mode }: UseReviewFormOptions) => {
       }
 
       try {
+        let successMessage = pageCopy.successToast
+
         if (isEditMode) {
           await updateReviewMutation.mutateAsync({
             reviewId: routeId,
@@ -258,7 +261,7 @@ export const useReviewForm = ({ mode }: UseReviewFormOptions) => {
           })
           invalidateReviewQueries(values.ramenyaId, routeId)
         } else {
-          await createReviewMutation.mutateAsync({
+          const response = await createReviewMutation.mutateAsync({
             ramenyaId: values.ramenyaId,
             rating: values.rating,
             review: values.review,
@@ -266,9 +269,10 @@ export const useReviewForm = ({ mode }: UseReviewFormOptions) => {
             reviewImages: values.reviewImages.filter(isUploadFile),
           })
           invalidateReviewQueries(values.ramenyaId)
+          successMessage = withExpToastMessage(pageCopy.successToast, reportExpResult(response))
         }
 
-        openToast(pageCopy.successToast)
+        openToast(successMessage)
         navigate(-1)
       } catch (error) {
         console.error(isEditMode ? '리뷰 수정 중 에러 발생:' : '리뷰 등록 중 에러 발생:', error)

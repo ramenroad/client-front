@@ -5,6 +5,7 @@ import type {
   CommunityCommentNode,
   CreateCommunityBoardPayload,
   CreateCommunityCommentPayload,
+  CreateCommunityResponse,
   GetCommunityBoardListParams,
   UpdateCommunityBoardPayload,
   UpdateCommunityCommentPayload,
@@ -28,7 +29,7 @@ function createBoardFormData(data: CreateCommunityBoardPayload | UpdateCommunity
 
 export const communityApi = {
   createBoard(data: CreateCommunityBoardPayload) {
-    return apiClient.post<void>(`${COMMUNITY_PATH}/board`, createBoardFormData(data))
+    return apiClient.post<CreateCommunityResponse>(`${COMMUNITY_PATH}/board`, createBoardFormData(data))
   },
 
   getBoards(params?: GetCommunityBoardListParams) {
@@ -56,7 +57,7 @@ export const communityApi = {
   },
 
   createComment(boardId: string, data: CreateCommunityCommentPayload) {
-    return apiClient.post<void>(`${COMMUNITY_PATH}/board/${boardId}/comment`, data)
+    return apiClient.post<CreateCommunityResponse>(`${COMMUNITY_PATH}/board/${boardId}/comment`, data)
   },
 
   getComments(boardId: string) {

@@ -11,8 +11,17 @@ export type ReviewUserSummary = UserSummary & {
   reviewCount: number
 }
 
+/** 레벨 진행 정보 (레벨 기능 이전 서버 응답에는 없음) */
+export type MyLevelProgress = {
+  level: number
+  exp: number
+  currentLevelExp: number
+  nextLevelExp: number
+}
+
 export type MyInfo = UserSummary & {
   email: string
+  levelProgress?: MyLevelProgress
 }
 
 export type UserInfo = {
@@ -22,4 +31,5 @@ export type UserInfo = {
   reviewCount: number
   isPublic: boolean
   currentMonthReviewCount: number
+  level?: number
 }

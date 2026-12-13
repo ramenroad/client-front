@@ -1,4 +1,4 @@
-import { type MouseEvent } from 'react'
+import { type MouseEvent, type ReactNode } from 'react'
 import { useAppNavigate } from '@/shared/navigation'
 import type { CommunityBoardSummary } from '@/entities/community/model'
 import { getRelativeTimeLabel } from '@/entities/community/lib'
@@ -9,6 +9,8 @@ import { CommunityCommentIcon, CommunityEyeIcon, CommunityHeartIcon } from './Co
 
 interface CommunityBoardCardProps {
   board: CommunityBoardSummary
+  /** 작성자 이름 옆에 붙는 요소 (예: 레벨 배지) */
+  authorAddon?: ReactNode
 }
 
 const descriptionClampStyle = {
@@ -18,7 +20,7 @@ const descriptionClampStyle = {
   overflow: 'hidden',
 }
 
-export const CommunityBoardCard = ({ board }: CommunityBoardCardProps) => {
+export const CommunityBoardCard = ({ board, authorAddon }: CommunityBoardCardProps) => {
   const thumbnailUrl = board.ImageUrls[0]
   const imageCount = board.ImageUrls.length
   const authorName = board.userId?.nickname ?? '알 수 없는 사용자'
@@ -60,6 +62,7 @@ export const CommunityBoardCard = ({ board }: CommunityBoardCardProps) => {
           )}
         </AvatarFrame>
         <AuthorName>{authorName}</AuthorName>
+        {authorAddon}
       </AuthorRow>
 
       <BottomRow>
