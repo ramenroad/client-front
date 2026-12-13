@@ -28,6 +28,7 @@ import render from "@/shared/ui/render";
 import { ShareModal } from "@/shared/ui/share-modal";
 import TopBar from "@/shared/ui/top-bar";
 import { useCommunityDetailPage } from "../model/useCommunityDetailPage";
+import { LevelBadge } from "@/entities/level/ui";
 
 type CommentActions = {
   myId: string;
@@ -175,9 +176,12 @@ const CommunityDetailPage = () => {
                   )}
                 </Avatar>
                 <AuthorMeta>
-                  <AuthorName>
-                    {board.userId?.nickname ?? "알 수 없는 사용자"}
-                  </AuthorName>
+                  <AuthorNameRow>
+                    <AuthorName>
+                      {board.userId?.nickname ?? "알 수 없는 사용자"}
+                    </AuthorName>
+                    {board.userId && <LevelBadge level={board.userId.level} />}
+                  </AuthorNameRow>
                   <Time>{getRelativeTimeLabel(board.createdAt)}</Time>
                 </AuthorMeta>
               </AuthorLeft>
@@ -390,6 +394,9 @@ const CommentItem = ({
                   )}
                 </CommentAvatar>
                 <CommentName>{name}</CommentName>
+                {comment.userId && !comment.isDeleted && (
+                  <LevelBadge level={comment.userId.level} />
+                )}
               </CommentProfile>
               <Time>{getRelativeTimeLabel(comment.createdAt)}</Time>
               {isAuthor && <AuthorBadge>작성자</AuthorBadge>}
@@ -527,6 +534,8 @@ const Avatar = render.div(
 const AvatarImg = render.img("h-full w-full object-cover");
 
 const AuthorMeta = render.div("flex flex-col gap-2");
+
+const AuthorNameRow = render.div("flex items-center gap-6");
 
 const AuthorName = render.div(
   "text-[14px] font-medium leading-[21px] text-gray-700",

@@ -19,7 +19,9 @@ import render from '@/shared/ui/render'
 import { RaisingText } from '@/shared/ui/text'
 import TopBar from '@/shared/ui/top-bar'
 import { useAppEnv } from '@/shared/app-env'
+import { LevelBadge } from '@/entities/level/ui'
 import { useMyProfilePage } from '../model/useMyProfilePage'
+import { MyLevelCard } from './MyLevelCard'
 
 const MyProfilePage = () => {
   const {
@@ -88,6 +90,7 @@ const MyProfilePage = () => {
               <WelcomeText>반가워요!</WelcomeText>
               <NameRow>
                 <UserName>{profile.nickname}님</UserName>
+                {profile.levelProgress && <LevelBadge level={profile.levelProgress.level} />}
                 <IconArrowRight />
               </NameRow>
             </CardLeft>
@@ -99,6 +102,8 @@ const MyProfilePage = () => {
               )}
             </CardRight>
           </ProfileCard>
+
+          {profile.levelProgress && <MyLevelCard progress={profile.levelProgress} />}
 
           <Section>
             <SectionLabel>내 활동</SectionLabel>

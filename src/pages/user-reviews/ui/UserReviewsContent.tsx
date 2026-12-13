@@ -18,6 +18,7 @@ interface UserReviewsContentProps {
     avgReviewRating: number
     reviewCount: number
     isPublic: boolean
+    level?: number
   }
   reviews: ReviewItem[]
   isMine: boolean
@@ -46,6 +47,7 @@ export const UserReviewsContent = ({
         monthlyReviewCount={userInfo?.currentMonthReviewCount ?? 0}
         avgReviewRating={userInfo?.avgReviewRating.toFixed(1) ?? '0.0'}
         reviewCount={userInfo?.reviewCount ?? 0}
+        level={userInfo?.level}
       />
       <BoldLine />
       <ReviewSummary>

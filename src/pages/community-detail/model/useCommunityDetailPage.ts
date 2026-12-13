@@ -19,6 +19,7 @@ import { useAuthSession, useGoToLogin } from '@/entities/session/model'
 import { useMyInfoQuery } from '@/entities/viewer/api'
 import { useShare } from '@/shared/lib/useShare'
 import { useToast } from '@/shared/ui/toast'
+import { reportExpResult, withExpToastMessage } from '@/entities/level/model'
 
 export const useCommunityDetailPage = () => {
   const { id = '' } = useAppParams()
@@ -132,11 +133,16 @@ export const useCommunityDetailPage = () => {
     createComment.mutate(
       { boardId: id, data: replyTarget ? { body, parentCommentId: replyTarget.commentId } : { body } },
       {
-        onSuccess: () => {
+        onSuccess: (response) => {
           setCommentInput('')
           setReplyTarget(null)
           invalidateComments()
           invalidateBoard()
+          // 댓글은 원래 성공 토스트가 없어서, XP를 받았을 때만 알린다.
+          const expResult = reportExpResult(response)
+          if (expResult && expResult.gained > 0) {
+            openToast(withExpToastMessage('댓글을 등록했어요.', expResult))
+          }
         },
         onError: () => openToast('댓글 등록에 실패했어요.', undefined, 'error'),
       },

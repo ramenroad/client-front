@@ -4,6 +4,7 @@ import { useAppNavigate } from '@/shared/navigation'
 import { ramenyaQueryKeys } from '@/entities/ramenya/api'
 import { reviewQueryKeys, useDeleteReviewMutation } from '@/entities/review/api'
 import type { MyReview, Review, ReviewRamenyaInfo, UserReview } from '@/entities/review/model'
+import { LevelBadge } from '@/entities/level/ui'
 import { formatShortDate } from '@/shared/lib/date'
 import { IconArrowRight, IconUnSignInUserProfile } from '@/shared/ui/icon'
 import { ImagePopup } from '@/shared/ui/image-popup'
@@ -76,9 +77,12 @@ const ReviewHeader = ({ review, mypage, editable, onEdit, onDelete }: {
               <IconUnSignInUserProfile width={36} height={36} />
             )}
             <ReviewerInfoBox>
-              <RaisingText size={14} weight="sb">
-                {review.userId.nickname}
-              </RaisingText>
+              <ReviewerNameRow>
+                <ReviewerName size={14} weight="sb">
+                  {review.userId.nickname}
+                </ReviewerName>
+                <LevelBadge level={review.userId.level} />
+              </ReviewerNameRow>
               <ReviewerReviewInfo>
                 <ReviewerReviewMeta size={12} weight="r">
                   평균 별점{' '}
@@ -249,6 +253,10 @@ const ReviewNameButton = render.button('flex cursor-pointer items-center gap-10 
 const ReviewerProfileImage = render.img('h-36 w-36 rounded-full object-cover')
 
 const ReviewerInfoBox = render.div('flex min-w-0 flex-col')
+
+const ReviewerNameRow = render.div('flex min-w-0 items-center gap-6')
+
+const ReviewerName = render.extend(RaisingText, 'truncate')
 
 const ReviewerReviewInfo = render.div('flex flex-row items-center gap-6 text-gray-70')
 

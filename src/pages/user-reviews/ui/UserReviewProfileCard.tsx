@@ -1,5 +1,6 @@
 import { Line } from '@/shared/ui/line'
 import { IconUnSignInUserProfile } from '@/shared/ui/icon'
+import { LevelBadge } from '@/entities/level/ui'
 import render from '@/shared/ui/render'
 import { RaisingText } from '@/shared/ui/text'
 
@@ -9,6 +10,7 @@ interface UserReviewProfileCardProps {
   monthlyReviewCount: number
   avgReviewRating: number | string
   reviewCount: number
+  level?: number
 }
 
 export const UserReviewProfileCard = ({
@@ -17,6 +19,7 @@ export const UserReviewProfileCard = ({
   monthlyReviewCount,
   avgReviewRating,
   reviewCount,
+  level,
 }: UserReviewProfileCardProps) => {
   return (
     <CardWrapper>
@@ -25,7 +28,10 @@ export const UserReviewProfileCard = ({
           {profileImageUrl ? <ProfileImage src={profileImageUrl} alt={userName} /> : <IconUnSignInUserProfile />}
         </ProfileSection>
         <ProfileInfo>
-          <ProfileName>{userName}</ProfileName>
+          <ProfileNameRow>
+            <ProfileName>{userName}</ProfileName>
+            {userName && <LevelBadge level={level} />}
+          </ProfileNameRow>
           <ProfileSubName>
             이번 달 작성 리뷰 <ProfileSubValue size={14} weight="m">{monthlyReviewCount}</ProfileSubValue>
           </ProfileSubName>
@@ -70,6 +76,8 @@ const ProfileSection = render.section('flex h-64 w-64 items-center justify-cente
 const ProfileImage = render.img('h-full w-full object-cover')
 
 const ProfileInfo = render.section('flex flex-col gap-2')
+
+const ProfileNameRow = render.section('flex items-center gap-6')
 
 const ProfileName = render.section('text-[18px] font-medium')
 

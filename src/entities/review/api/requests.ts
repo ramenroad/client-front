@@ -2,6 +2,7 @@ import { apiClient, appendFiles, appendIfDefined } from '@/shared/api'
 import type { PaginationParams } from '@/shared/model'
 import type {
   CreateReviewRequest,
+  CreateReviewResponse,
   MyReviewsResponse,
   RamenyaReviewImagesResponse,
   RamenyaReviewsParams,
@@ -22,7 +23,7 @@ export const reviewApi = {
     appendIfDefined(formData, 'menus', data.menus)
     appendFiles(formData, 'reviewImages', data.reviewImages)
 
-    return apiClient.post<void>(REVIEW_PATH, formData)
+    return apiClient.post<CreateReviewResponse>(REVIEW_PATH, formData)
   },
 
   delete(reviewId: string) {

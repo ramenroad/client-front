@@ -1,5 +1,5 @@
 import { useApiMutation, type ApiMutationOptions } from '@/shared/api'
-import type { CreateCommunityBoardPayload } from '../model'
+import type { CreateCommunityBoardPayload, CreateCommunityResponse } from '../model'
 import { communityMutationKeys } from './query-keys'
 import { communityApi } from './requests'
 import type {
@@ -10,9 +10,9 @@ import type {
 } from './types'
 
 export function useCreateCommunityBoardMutation(
-  options?: ApiMutationOptions<void, CreateCommunityBoardPayload>,
+  options?: ApiMutationOptions<CreateCommunityResponse, CreateCommunityBoardPayload>,
 ) {
-  return useApiMutation<void, CreateCommunityBoardPayload>(communityApi.createBoard, {
+  return useApiMutation<CreateCommunityResponse, CreateCommunityBoardPayload>(communityApi.createBoard, {
     mutationKey: communityMutationKeys.createBoard(),
     ...options,
   })
@@ -52,9 +52,9 @@ export function useDeleteCommunityBoardLikeMutation(options?: ApiMutationOptions
 }
 
 export function useCreateCommunityCommentMutation(
-  options?: ApiMutationOptions<void, CreateCommunityCommentVariables>,
+  options?: ApiMutationOptions<CreateCommunityResponse, CreateCommunityCommentVariables>,
 ) {
-  return useApiMutation<void, CreateCommunityCommentVariables>(
+  return useApiMutation<CreateCommunityResponse, CreateCommunityCommentVariables>(
     ({ boardId, data }) => communityApi.createComment(boardId, data),
     {
       mutationKey: communityMutationKeys.createComment(),
