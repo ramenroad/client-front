@@ -39,7 +39,6 @@ const MapSearchPage = () => {
     resultSheetHeight,
     setResultSheetHeight,
     shouldShowCurrentLocationButton,
-    currentLocationButtonBottom,
     focusOffsetRatio,
     bookmarkedIds,
     isSavedMode,
@@ -116,30 +115,6 @@ const MapSearchPage = () => {
 
       {needsRefresh && <RefreshOverlay onRefresh={handleRefresh} />}
 
-      {shouldShowCurrentLocationButton && (
-        <GPSButton
-          type="button"
-          onClick={handleCurrentLocationClick}
-          style={{ bottom: currentLocationButtonBottom }}
-          aria-label="현재 위치로 이동"
-        >
-          <IconGPS />
-        </GPSButton>
-      )}
-
-      {shouldShowCurrentLocationButton && (
-        <SavedFilterButton
-          type="button"
-          data-active={isSavedMode}
-          onClick={handleToggleSavedMode}
-          style={{ bottom: currentLocationButtonBottom }}
-          aria-pressed={isSavedMode}
-          aria-label="저장한 매장만 보기"
-        >
-          <IconBookmark active={isSavedMode} size={20} />
-        </SavedFilterButton>
-      )}
-
       <ResultListOverlay
         FilterSection={FilterSection}
         ReviewCard={ReviewCard}
@@ -164,6 +139,24 @@ const MapSearchPage = () => {
         onCloseDetail={handleCloseDetailSheet}
         onBookmarkToggle={handleBookmarkToggle}
         onCalendarAddOpen={handleCalendarAddOpen}
+        floating={
+          shouldShowCurrentLocationButton && (
+            <>
+              <GPSButton type="button" onClick={handleCurrentLocationClick} aria-label="현재 위치로 이동">
+                <IconGPS />
+              </GPSButton>
+              <SavedFilterButton
+                type="button"
+                data-active={isSavedMode}
+                onClick={handleToggleSavedMode}
+                aria-pressed={isSavedMode}
+                aria-label="저장한 매장만 보기"
+              >
+                <IconBookmark active={isSavedMode} size={20} />
+              </SavedFilterButton>
+            </>
+          )
+        }
       />
 
       {calendarAddTarget && (
@@ -218,11 +211,11 @@ const ToastShortcutButton = render.button(
 )
 
 const GPSButton = render.button(
-  'absolute left-16 z-40 flex h-38 w-38 cursor-pointer items-center justify-center border-none bg-transparent p-0 shadow-none outline-none transition-[bottom] duration-300 ease-out',
+  'pointer-events-auto absolute bottom-0 left-16 flex h-38 w-38 cursor-pointer items-center justify-center border-none bg-transparent p-0 shadow-none outline-none',
 )
 
 const SavedFilterButton = render.button(
-  'absolute right-16 z-40 flex h-38 w-38 cursor-pointer items-center justify-center rounded-full border border-solid border-gray-100 bg-white p-0 shadow-[0_2px_8px_rgba(0,0,0,0.15)] outline-none transition-[bottom] duration-300 ease-out data-[active=true]:border-orange',
+  'pointer-events-auto absolute bottom-0 right-16 flex h-38 w-38 cursor-pointer items-center justify-center rounded-full border border-solid border-gray-100 bg-white p-0 shadow-[0_2px_8px_rgba(0,0,0,0.15)] outline-none data-[active=true]:border-orange',
 )
 
 export default MapSearchPage

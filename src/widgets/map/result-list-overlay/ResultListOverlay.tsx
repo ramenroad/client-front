@@ -90,6 +90,8 @@ interface ResultListOverlayProps<T> {
   onCloseDetail: () => void
   onBookmarkToggle?: (ramenyaId: string) => void
   onCalendarAddOpen?: (ramenya: CalendarAddRamenya) => void
+  /** 시트 윗면 위에 띄워 시트와 같이 움직일 것(지도 버튼들). 각자 absolute로 칸 안에 자리를 잡는다 */
+  floating?: ReactNode
 }
 
 type DetailContent = {
@@ -157,6 +159,7 @@ export const ResultListOverlay = <T,>({
   onCloseDetail,
   onBookmarkToggle,
   onCalendarAddOpen,
+  floating,
 }: ResultListOverlayProps<T>) => {
   const navigate = useAppNavigate()
   const listContentRef = useRef<HTMLElement | null>(null)
@@ -167,7 +170,7 @@ export const ResultListOverlay = <T,>({
     () => items.find((item) => item.id === (detailId ?? selectedId)) ?? null,
     [detailId, items, selectedId],
   )
-  const { sheetRef, isListCollapsed, isGrabbed, dragHandleProps, contentDragProps, registerItemRef } = useResultListOverlay({
+  const { sheetRef, floatingRef, isListCollapsed, isGrabbed, dragHandleProps, contentDragProps, registerItemRef } = useResultListOverlay({
     currentHeight: height,
     itemIds,
     selectedId,
@@ -209,56 +212,59 @@ export const ResultListOverlay = <T,>({
   )
 
   return (
-    <OverlayContainer ref={sheetRef}>
-      <DragHandle {...dragHandleProps}>
-        <Handle aria-hidden="true" data-grabbed={isGrabbed || undefined} />
-      </DragHandle>
+    <>
+      {floating && <FloatingLayer ref={floatingRef}>{floating}</FloatingLayer>}
+      <OverlayContainer ref={sheetRef}>
+        <DragHandle {...dragHandleProps}>
+          <Handle aria-hidden="true" data-grabbed={isGrabbed || undefined} />
+        </DragHandle>
 
-      {isDetailOpen ? (
-        <MapDetailSheetContent
-          key={detailId ?? selectedItem?.id ?? 'detail'}
-          ReviewCard={ReviewCard}
-          id={detailId ?? selectedItem?.id ?? ''}
-          selectedItem={selectedItem}
-          detail={detail}
-          reviews={detailReviews}
-          isLoading={isDetailLoading}
-          isError={isDetailError}
-          isReviewsLoading={isDetailReviewsLoading}
-          isReviewsError={isDetailReviewsError}
-          bookmarkedIds={bookmarkedIds}
-          onBack={onCloseDetail}
-          onDetailPageOpen={handleDetailPageOpen}
-          onBookmarkToggle={onBookmarkToggle}
-          onCalendarAddOpen={onCalendarAddOpen}
-        />
-      ) : (
-        <>
-          <FilterSection filterOptions={filterOptions} onFilterChange={onFilterChange} />
+        {isDetailOpen ? (
+          <MapDetailSheetContent
+            key={detailId ?? selectedItem?.id ?? 'detail'}
+            ReviewCard={ReviewCard}
+            id={detailId ?? selectedItem?.id ?? ''}
+            selectedItem={selectedItem}
+            detail={detail}
+            reviews={detailReviews}
+            isLoading={isDetailLoading}
+            isError={isDetailError}
+            isReviewsLoading={isDetailReviewsLoading}
+            isReviewsError={isDetailReviewsError}
+            bookmarkedIds={bookmarkedIds}
+            onBack={onCloseDetail}
+            onDetailPageOpen={handleDetailPageOpen}
+            onBookmarkToggle={onBookmarkToggle}
+            onCalendarAddOpen={onCalendarAddOpen}
+          />
+        ) : (
+          <>
+            <FilterSection filterOptions={filterOptions} onFilterChange={onFilterChange} />
 
-          {/* 최소 높이(필터 헤더까지만)에선 리스트를 아예 렌더링하지 않는다 — 빈틈에서 스크롤되는 문제 방지. */}
-          {isListCollapsed ? null : (
-            <ListContentArea ref={handleListContentRef} onScroll={rememberListScrollTop} {...contentDragProps}>
-              {items.map((item) => (
-                <ResultListRow
-                  key={item.id}
-                  item={item}
-                  isSelected={selectedId === item.id}
-                  isBookmarked={Boolean(bookmarkedIds?.has(item.id))}
-                  currentLocation={currentLocation}
-                  registerItemRef={registerItemRef}
-                  onSelect={onSelect}
-                  onOpenSelected={handleOpenSelected}
-                  onBookmarkToggle={onBookmarkToggle}
-                />
-              ))}
+            {/* 최소 높이(필터 헤더까지만)에선 리스트를 아예 렌더링하지 않는다 — 빈틈에서 스크롤되는 문제 방지. */}
+            {isListCollapsed ? null : (
+              <ListContentArea ref={handleListContentRef} onScroll={rememberListScrollTop} {...contentDragProps}>
+                {items.map((item) => (
+                  <ResultListRow
+                    key={item.id}
+                    item={item}
+                    isSelected={selectedId === item.id}
+                    isBookmarked={Boolean(bookmarkedIds?.has(item.id))}
+                    currentLocation={currentLocation}
+                    registerItemRef={registerItemRef}
+                    onSelect={onSelect}
+                    onOpenSelected={handleOpenSelected}
+                    onBookmarkToggle={onBookmarkToggle}
+                  />
+                ))}
 
-              {items.length === 0 && <NoStoreBox type="map" />}
-            </ListContentArea>
-          )}
-        </>
-      )}
-    </OverlayContainer>
+                {items.length === 0 && <NoStoreBox type="map" />}
+              </ListContentArea>
+            )}
+          </>
+        )}
+      </OverlayContainer>
+    </>
   )
 }
 
@@ -706,6 +712,8 @@ const DetailIconTag = ({ icon, text }: { icon: ReactNode; text: string }) => {
 const OverlayContainer = render.section(
   'absolute bottom-0 left-0 right-0 z-[110] flex min-h-0 flex-col overflow-hidden rounded-t-16 border border-solid border-divider/20 bg-white shadow-[0_-5px_10px_rgba(0,0,0,0.1)] [isolation:isolate] [transform:translateZ(0)] [will-change:transform]',
 )
+
+const FloatingLayer = render.div('pointer-events-none absolute left-0 right-0 z-40 h-38 [will-change:transform]')
 
 const DragHandle = render.div(
   'flex h-40 w-full cursor-grab touch-none select-none items-center justify-center outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-orange/40',

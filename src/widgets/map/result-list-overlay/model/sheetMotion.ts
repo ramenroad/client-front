@@ -49,10 +49,34 @@ export const createSheetMotion = (element: HTMLElement) => {
   let frameId = 0
   let isMoving = false
   let endGlide: (() => void) | null = null
+  // 시트 위에 떠서 같이 움직이는 칸(지도 버튼들). 시트와 같은 transform을 같은 전환으로 받아 어긋나지 않는다.
+  let follower: HTMLElement | null = null
+  let followerGapPx = 0
+
+  // 시트 높이(CSS 값) 바로 위에 칸을 둔다. 멈춰 있을 때는 시트와 같은 CSS 식을 써서 화면 크기가 바뀌어도 따라간다.
+  const placeFollower = (heightCss = element.style.height || '0px') => {
+    if (follower) {
+      follower.style.bottom = `calc(${heightCss} + ${followerGapPx}px)`
+    }
+  }
+
+  const setTransform = (value: string) => {
+    element.style.transform = value
+    if (follower) {
+      follower.style.transform = value
+    }
+  }
+
+  const setTransition = (value: string) => {
+    element.style.transition = value
+    if (follower) {
+      follower.style.transition = value
+    }
+  }
 
   const apply = () => {
     frameId = 0
-    element.style.transform = `translate3d(0, ${laidPx - shownPx}px, 0)`
+    setTransform(`translate3d(0, ${laidPx - shownPx}px, 0)`)
   }
 
   const cancelGlide = () => {
@@ -68,8 +92,8 @@ export const createSheetMotion = (element: HTMLElement) => {
       apply()
     }
     const translateY = readTranslateY(element)
-    element.style.transition = 'none'
-    element.style.transform = `translate3d(0, ${translateY}px, 0)`
+    setTransition('none')
+    setTransform(`translate3d(0, ${translateY}px, 0)`)
     laidPx = element.offsetHeight
     shownPx = laidPx - translateY
     isMoving = true
@@ -81,9 +105,10 @@ export const createSheetMotion = (element: HTMLElement) => {
     cancelGlide()
     cancelAnimationFrame(frameId)
     frameId = 0
-    element.style.transition = 'none'
+    setTransition('none')
     element.style.height = sheetHeightCss(dvh)
-    element.style.transform = ''
+    setTransform('')
+    placeFollower()
     isMoving = false
   }
 
@@ -93,6 +118,7 @@ export const createSheetMotion = (element: HTMLElement) => {
     element.style.height = sheetHeightCss(maxDvh)
     laidPx = element.offsetHeight
     shownPx = startPx
+    placeFollower(`${laidPx}px`)
     apply()
     return startPx
   }
@@ -114,12 +140,13 @@ export const createSheetMotion = (element: HTMLElement) => {
       element.style.height = sheetHeightCss(targetDvh)
       laidPx = element.offsetHeight
       shownPx = fromPx
+      placeFollower(`${laidPx}px`)
       apply()
     }
     // 시작 자리를 스타일에 반영한 뒤 transition을 걸어야 거기서부터 움직인다.
     readTranslateY(element)
     const durationMs = glideDuration(Math.abs(targetPx - fromPx), targetPx >= fromPx ? velocity : -velocity)
-    element.style.transition = `transform ${durationMs}ms ${GLIDE_EASING}`
+    setTransition(`transform ${durationMs}ms ${GLIDE_EASING}`)
     shownPx = Math.min(targetPx, laidPx)
     apply()
 
@@ -143,7 +170,20 @@ export const createSheetMotion = (element: HTMLElement) => {
     endGlide = detach
   }
 
+  /** 시트 위에 띄울 칸을 붙인다. gapPx는 시트 윗면과 칸 아랫면 사이 거리다. */
+  const attach = (node: HTMLElement | null, gapPx: number) => {
+    follower = node
+    followerGapPx = gapPx
+    if (!node) {
+      return
+    }
+    node.style.transition = element.style.transition
+    node.style.transform = element.style.transform
+    placeFollower()
+  }
+
   return {
+    attach,
     grab,
     follow,
     glide,
