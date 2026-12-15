@@ -101,6 +101,7 @@ export const BridgeMethods = {
   mapSelect: 'map.select',
   mapLocation: 'map.location',
   mapCamera: 'map.camera',
+  sheetHandle: 'sheet.handle',
   // 외부 콘솔 의존(보류, capabilities에서 제외 → 웹 has()=false 자동 폴백)
   pushRequestPermission: 'push.requestPermission',
   pushGetToken: 'push.getToken',

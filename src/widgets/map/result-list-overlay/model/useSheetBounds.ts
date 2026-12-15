@@ -10,11 +10,14 @@ import {
 type SheetBoundsDvh = {
   minDvh: number
   maxDvh: number
+  /** 1dvh의 CSS px. 시트를 px로 옮긴 뒤 dvh 높이로 내려놓을 때 어긋나지 않게 같은 프로브로 잰다. */
+  pxPerDvh: number
 }
 
 const DEFAULT_BOUNDS: SheetBoundsDvh = {
   minDvh: MAP_RESULT_SHEET_MIN_DVH,
   maxDvh: MAP_RESULT_SHEET_MAX_DVH,
+  pxPerDvh: typeof window === 'undefined' ? 0 : window.innerHeight / 100,
 }
 
 /**
@@ -52,7 +55,7 @@ const measureSheetBounds = (): SheetBoundsDvh => {
   // 상한은 [minDvh, 80]. 화면이 너무 낮아 '검색바 아래' 상한이 하한보다 작으면 하한을 택한다(필터 노출 우선).
   const maxDvh = Math.min(MAP_RESULT_SHEET_MAX_DVH, Math.max(minDvh, safeMaxDvh))
 
-  return { minDvh: Math.min(minDvh, maxDvh), maxDvh }
+  return { minDvh: Math.min(minDvh, maxDvh), maxDvh, pxPerDvh: viewportDvhPx / 100 }
 }
 
 export const useSheetBounds = (): SheetBoundsDvh => {
@@ -64,7 +67,9 @@ export const useSheetBounds = (): SheetBoundsDvh => {
     const updateBounds = () => {
       const next = measureSheetBounds()
       // 값이 그대로면 새 객체로 리렌더를 유발하지 않는다(visualViewport resize가 잦으므로).
-      setBounds((prev) => (prev.minDvh === next.minDvh && prev.maxDvh === next.maxDvh ? prev : next))
+      setBounds((prev) =>
+        prev.minDvh === next.minDvh && prev.maxDvh === next.maxDvh && prev.pxPerDvh === next.pxPerDvh ? prev : next,
+      )
     }
 
     updateBounds()

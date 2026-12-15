@@ -21,6 +21,8 @@ declare global {
       // 네이티브 iOS 앱이 화면을 옮기면서 부른다(shared/navigation/nativeSlide.ts).
       swipeBack?: (phase: 'begin' | 'back' | 'stay') => Promise<boolean>
       slideIn?: () => Promise<boolean>
+      // 네이티브 iOS 앱이 지도 시트 손잡이를 끌면서 부른다(widgets/map/result-list-overlay/model/nativeSheetDrag.ts).
+      sheetDrag?: (phase: 'begin' | 'end' | 'show', params?: { x?: number; y?: number; height?: number }) => Promise<boolean>
     }
     ReactNativeWebView?: { postMessage: (msg: string) => void }
     RaisingNative?: { postMessage: (msg: string) => void }

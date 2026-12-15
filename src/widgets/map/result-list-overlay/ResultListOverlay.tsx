@@ -159,7 +159,6 @@ export const ResultListOverlay = <T,>({
   onCalendarAddOpen,
 }: ResultListOverlayProps<T>) => {
   const navigate = useAppNavigate()
-  const overlayRef = useRef<HTMLElement | null>(null)
   const listContentRef = useRef<HTMLElement | null>(null)
   const initialScrollTop = useMemo(() => getStoredScrollTop(), [])
   const listScrollTopRef = useRef(initialScrollTop)
@@ -168,7 +167,7 @@ export const ResultListOverlay = <T,>({
     () => items.find((item) => item.id === (detailId ?? selectedId)) ?? null,
     [detailId, items, selectedId],
   )
-  const { containerStyle, isListCollapsed, dragHandleProps, contentDragProps, registerItemRef } = useResultListOverlay({
+  const { sheetRef, isListCollapsed, isGrabbed, dragHandleProps, contentDragProps, registerItemRef } = useResultListOverlay({
     currentHeight: height,
     itemIds,
     selectedId,
@@ -210,9 +209,9 @@ export const ResultListOverlay = <T,>({
   )
 
   return (
-    <OverlayContainer ref={overlayRef} style={containerStyle}>
+    <OverlayContainer ref={sheetRef}>
       <DragHandle {...dragHandleProps}>
-        <Handle aria-hidden="true" />
+        <Handle aria-hidden="true" data-grabbed={isGrabbed || undefined} />
       </DragHandle>
 
       {isDetailOpen ? (
@@ -709,10 +708,13 @@ const OverlayContainer = render.section(
 )
 
 const DragHandle = render.div(
-  'flex h-32 w-full cursor-grab touch-none select-none items-center justify-center outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-orange/40',
+  'flex h-40 w-full cursor-grab touch-none select-none items-center justify-center outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-orange/40',
 )
 
-const Handle = render.div('h-5 w-40 rounded-full bg-divider')
+// 잡는 동안 막대를 키우고 진하게 해서 잡혔다는 것을 보인다.
+const Handle = render.div(
+  'h-5 w-40 rounded-full bg-divider transition-[transform,background-color] duration-150 ease-out data-[grabbed]:scale-x-[1.2] data-[grabbed]:bg-gray-400',
+)
 
 // 앱: 마지막 카드가 네이티브 탭바에 가리지 않게 하단에 탭바 높이(--safe-bottom)만큼 여백. 웹은 0.
 const ListContentArea = render.div('hide-scrollbar flex-1 touch-pan-y overflow-y-auto overscroll-contain pb-[var(--safe-bottom)]')

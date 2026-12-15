@@ -34,9 +34,9 @@ export const SHEET_FLICK_PROJECTION_MS = 160
 export const SHEET_SEARCH_BAR_HEIGHT_PX = 48
 // 펼침 시 검색바 하단과 시트 top 사이에 두는 최소 여유(px).
 export const SHEET_TOP_GAP_PX = 16
-// 최소 높이일 때 손잡이(h-32=32) + 필터 줄(py-11 + h-30 = 52) + 컨테이너 상·하 보더(2)가 딱 들어오는 높이(px).
+// 최소 높이일 때 손잡이(h-40=40) + 필터 줄(py-11 + h-30 = 52) + 컨테이너 상·하 보더(2)가 딱 들어오는 높이(px).
 // 이 높이에선 "필터 헤더까지만" 보이고 리스트는 렌더링하지 않는다(빈틈·스크롤 없이 정확히).
-export const SHEET_HEADER_MIN_PX = 86
+export const SHEET_HEADER_MIN_PX = 94
 export const SHEET_MIN_HEIGHT_CSS = `${SHEET_HEADER_MIN_PX}px`
 
 // 시트가 검색바를 침범하지 않는 최대 높이(CSS 식).
