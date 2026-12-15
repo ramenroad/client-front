@@ -11,6 +11,12 @@ const toRect = (rect: DOMRect): MapRect => ({
   height: Math.round(rect.height),
 })
 
+/** 지도 화면 종이(paper) 뒤에 깔린 Stackflow의 dim. 화면 전체를 덮지만 지도 칸보다 아래에 그려진다. */
+const findOwnDim = (hole: HTMLElement) =>
+  hole
+    .closest('[data-stackflow-component-name="AppScreen"]')
+    ?.querySelector<HTMLElement>(':scope > [data-part="dim"]') ?? null
+
 const intersects = (a: MapRect, b: MapRect) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 
@@ -28,6 +34,8 @@ export const measureNativeMapLayout = (hole: HTMLElement): NativeMapLayout | nul
   }
   const frame = toRect(holeRect)
   const blocks: MapRect[] = []
+  // 형제로만 보면 dim도 지도 칸을 통째로 덮는 요소라서, 넣으면 앱이 모든 터치를 웹으로 보내 지도가 움직이지 않는다.
+  const ownDim = findOwnDim(hole)
 
   const visit = (element: Element, depth: number) => {
     if (element.checkVisibility && !element.checkVisibility()) {
@@ -52,7 +60,7 @@ export const measureNativeMapLayout = (hole: HTMLElement): NativeMapLayout | nul
 
   for (let node: Element = hole; node.parentElement; node = node.parentElement) {
     Array.from(node.parentElement.children).forEach((sibling) => {
-      if (sibling !== node) {
+      if (sibling !== node && sibling !== ownDim) {
         visit(sibling, 0)
       }
     })
@@ -85,9 +93,7 @@ export const openNativeMapHole = (hole: HTMLElement) => {
   }
 
   // 화면 종이(paper) 뒤에 깔린 Stackflow의 dim은 조상이 아니라서 위에서 안 잡힌다. 종이가 투명해지면 지도 위에 회색으로 비친다.
-  const dim = hole
-    .closest('[data-stackflow-component-name="AppScreen"]')
-    ?.querySelector<HTMLElement>(':scope > [data-part="dim"]')
+  const dim = findOwnDim(hole)
   if (dim) {
     restores.push(clearBackground(dim))
   }
