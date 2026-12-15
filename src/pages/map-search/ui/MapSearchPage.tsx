@@ -7,7 +7,7 @@ import { IconBookmark, IconGPS } from '@/shared/ui/icon'
 import { Modal } from '@/shared/ui/modal'
 import render from '@/shared/ui/render'
 import { SearchOverlay } from '@/widgets/map/search-overlay'
-import { NaverMap } from '@/widgets/map/naver-map'
+import { FullScreenNaverMap } from '@/widgets/map/naver-map'
 import { RefreshOverlay } from '@/widgets/map/refresh-overlay'
 import { ResultListOverlay } from '@/widgets/map/result-list-overlay'
 import { FilterSection } from '@/widgets/ramenya'
@@ -100,7 +100,7 @@ const MapSearchPage = () => {
         onIdleBack={handleSearchBack}
       />
 
-      <NaverMap
+      <FullScreenNaverMap
         initialCenter={initialCenter}
         initialZoom={initialZoom}
         markers={markerData}

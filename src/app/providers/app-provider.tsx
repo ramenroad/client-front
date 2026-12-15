@@ -98,7 +98,11 @@ export const AppProviders = ({ children }: { children: ReactNode }) => {
       document.documentElement.style.setProperty('--keyboard-height', `${height}px`)
     })
 
+    // 탭마다 웹뷰가 따로라서 다른 탭에서 로그인하거나 로그아웃한 것을 이 탭이 보일 때 다시 읽는다.
+    const offTabFocus = on(BridgeTopics.tabFocus, () => authStore.syncFromStorage())
+
     return () => {
+      offTabFocus()
       offInsets()
       offNavigate()
       offAndroidBack()

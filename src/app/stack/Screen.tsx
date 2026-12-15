@@ -3,6 +3,7 @@ import { AppScreen, useAppScreen } from '@stackflow/plugin-basic-ui'
 import { useImmersive } from '@/shared/app-env'
 import {
   ACTIVITY_ROUTES,
+  isNativeSlide,
   registerActiveScreenScroll,
   useIsActiveScreen,
   type ActivityName,
@@ -32,7 +33,8 @@ export const Screen = ({ name, children }: ScreenProps) => {
 
   return (
     // 지도는 가로 드래그가 지도 패닝이라 엣지 스와이프 백과 충돌한다(탭 루트라 되돌아갈 화면도 없다).
-    <AppScreen preventSwipeBack={chrome.fullBleed} backgroundColor="var(--color-surface)">
+    // 네이티브 iOS 앱에서는 앱이 왼쪽 끝 손짓을 받아서 basic-ui의 것을 끈다.
+    <AppScreen preventSwipeBack={chrome.fullBleed || isNativeSlide()} backgroundColor="var(--color-surface)">
       <ScreenBody chrome={chrome}>{children}</ScreenBody>
     </AppScreen>
   )

@@ -1,0 +1,107 @@
+export type MapRect = { x: number; y: number; width: number; height: number }
+
+export type NativeMapLayout = { frame: MapRect; blocks: MapRect[] }
+
+const MAX_DEPTH = 6
+
+const toRect = (rect: DOMRect): MapRect => ({
+  x: Math.round(rect.x),
+  y: Math.round(rect.y),
+  width: Math.round(rect.width),
+  height: Math.round(rect.height),
+})
+
+const intersects = (a: MapRect, b: MapRect) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+
+/**
+ * 지도 칸 위에 얹힌 웹 요소의 자리를 모은다. 앱은 이 자리 밖을 누른 터치만 지도로 넘긴다.
+ *
+ * 지도 칸에서 body까지 올라가면서 그 길에 있지 않은 형제들을 본다. 검색창과 하단 시트 같은 지도 화면의 요소,
+ * body에 붙는 모달과 토스트, 위에 쌓인 다른 화면이 모두 여기에 걸려서 요소마다 표시를 달지 않아도 된다.
+ * 터치를 받지 않는 요소(pointer-events: none)와 크기가 없는 요소는 건너뛰고 그 자식을 본다.
+ */
+export const measureNativeMapLayout = (hole: HTMLElement): NativeMapLayout | null => {
+  const holeRect = hole.getBoundingClientRect()
+  if (holeRect.width === 0 || holeRect.height === 0) {
+    return null // 다른 화면 밑에 깔려 display:none인 동안. 부른 쪽이 마지막 자리를 그대로 쓴다.
+  }
+  const frame = toRect(holeRect)
+  const blocks: MapRect[] = []
+
+  const visit = (element: Element, depth: number) => {
+    if (element.checkVisibility && !element.checkVisibility()) {
+      return
+    }
+    const style = getComputedStyle(element)
+    if (style.visibility === 'hidden') {
+      return
+    }
+    const rect = element.getBoundingClientRect()
+    if (style.pointerEvents === 'none' || rect.width === 0 || rect.height === 0) {
+      if (depth < MAX_DEPTH) {
+        Array.from(element.children).forEach((child) => visit(child, depth + 1))
+      }
+      return
+    }
+    const block = toRect(rect)
+    if (intersects(block, frame)) {
+      blocks.push(block)
+    }
+  }
+
+  for (let node: Element = hole; node.parentElement; node = node.parentElement) {
+    Array.from(node.parentElement.children).forEach((sibling) => {
+      if (sibling !== node) {
+        visit(sibling, 0)
+      }
+    })
+  }
+
+  return { frame, blocks }
+}
+
+/**
+ * 지도 칸의 조상들이 칠한 배경을 비워서 웹뷰 밑에 깔린 네이티브 지도가 비쳐 보이게 한다. 되돌리는 함수를 돌려준다.
+ */
+export const openNativeMapHole = (hole: HTMLElement) => {
+  const restores: Array<() => void> = []
+
+  for (let node: HTMLElement | null = hole; node; node = node.parentElement) {
+    const element = node
+    const value = element.style.getPropertyValue('background')
+    const priority = element.style.getPropertyPriority('background')
+    element.style.setProperty('background', 'transparent', 'important')
+    restores.push(() => {
+      if (value) {
+        element.style.setProperty('background', value, priority)
+      } else {
+        element.style.removeProperty('background')
+      }
+    })
+  }
+
+  return () => restores.forEach((restore) => restore())
+}
+
+const SPRITE_SCALE = 3
+
+/** SVG를 PNG data URL로 바꾼다. 네이티브 지도가 마커 그림으로 쓴다. */
+export const rasterizeSvg = (svg: string, width: number, height: number) =>
+  new Promise<string>((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = width * SPRITE_SCALE
+      canvas.height = height * SPRITE_SCALE
+      const context = canvas.getContext('2d')
+      if (!context) {
+        reject(new Error('canvas 2d context를 만들지 못했습니다'))
+        return
+      }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
+      resolve(canvas.toDataURL('image/png'))
+    }
+    image.onerror = () => reject(new Error('마커 그림을 읽지 못했습니다'))
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.trim())}`
+  })

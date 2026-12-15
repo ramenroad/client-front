@@ -1,9 +1,8 @@
 /**
  * raising-app ↔ raising-client 브리지 프로토콜 — 단일 소스 (B0/B1, 계획서 §2 확정 스펙).
  *
- * 두 repo는 별도 공유 패키지가 없으므로 이 파일을 **양쪽에 동일 내용으로 미러링**한다.
- * (app: src/bridge/protocol.ts · client: src/shared/bridge/protocol.ts)
- * 프레임워크 비의존(순수 TS) — RN/DOM 타입을 참조하지 않는다.
+ * 네이티브 앱(raising-app의 apps/ios, apps/android)은 같은 이름을 raising-app/docs/bridge.md 규격대로 구현한다.
+ * method나 topic을 더하면 그 문서와 두 앱도 같이 고친다.
  */
 
 /** 봉투 구조 호환 게이트 (§2.5). 구조 변경 시 메이저 bump. */
@@ -82,6 +81,26 @@ export const BridgeMethods = {
   storageRemove: 'storage.remove',
   permissionsQuery: 'permissions.query',
   permissionsRequest: 'permissions.request',
+  // 네이티브 앱(__RAISING_APP__.shell === 'native')부터 있는 것. React Native 앱에서는 has()가 false다.
+  browserOpen: 'browser.open',
+  appOpenSettings: 'app.openSettings',
+  appRequestReview: 'app.requestReview',
+  appSetBadge: 'app.setBadge',
+  themeSet: 'theme.set',
+  imageSave: 'image.save',
+  notificationSchedule: 'notification.schedule',
+  notificationCancel: 'notification.cancel',
+  notificationList: 'notification.list',
+  tabsSet: 'tabs.set',
+  navSlideIn: 'nav.slideIn',
+  navSlideBack: 'nav.slideBack',
+  mapShow: 'map.show',
+  mapHide: 'map.hide',
+  mapSprites: 'map.sprites',
+  mapMarkers: 'map.markers',
+  mapSelect: 'map.select',
+  mapLocation: 'map.location',
+  mapCamera: 'map.camera',
   // 외부 콘솔 의존(보류, capabilities에서 제외 → 웹 has()=false 자동 폴백)
   pushRequestPermission: 'push.requestPermission',
   pushGetToken: 'push.getToken',
@@ -90,6 +109,12 @@ export const BridgeMethods = {
 } as const;
 
 export type BridgeMethod = (typeof BridgeMethods)[keyof typeof BridgeMethods];
+
+/** method는 아니지만 capabilities에 이름으로 들어오는 기능. */
+export const BridgeFeatures = {
+  navSwipeBack: 'nav.swipeBack', // iOS 앱이 왼쪽 끝 손짓을 받는다. 웹은 nav.state로 켜고 끈다
+  eventsTabFocus: 'events.tabFocus', // tab.focus 이벤트를 보낸다
+} as const;
 
 /** 이벤트 topic — handshake 대상 아님(§2.8.2). */
 export const BridgeTopics = {
@@ -108,6 +133,10 @@ export const BridgeTopics = {
   netStatus: 'net.status', // N→W: 온/오프라인
   androidBackPress: 'android.backPress', // N→W: 백버튼 위임
   backState: 'back.state', // W→N: 모달 열림/back 처리가능 상태 미러(G5)
+  navState: 'nav.state', // W→N: {slideBack} iOS 앱이 왼쪽 끝 손짓으로 돌아가도 되는지
+  tabFocus: 'tab.focus', // N→W: 이 웹뷰의 탭이 보이게 됨
+  mapEvent: 'map.event', // N→W: 네이티브 지도의 ready/idle/markerTap/tap/error
+  notificationOpened: 'notification.opened', // N→W: 기기 안 알림을 눌러 들어옴
   // 위치 (§2.7.3)
   geoWatchUpdate: 'geo.watch.update', // N→W: watch 좌표 push
   // 푸시 (§2.7.5, 보류)
@@ -129,6 +158,10 @@ export type ActiveTab = 'home' | 'map' | 'community' | 'my';
 export interface RaisingAppGlobal {
   platform: 'ios' | 'android';
   appVersion: string;
+  /** 빌드 번호. 네이티브 앱만 준다. */
+  build?: string;
+  /** 네이티브 앱이면 'native'. React Native 앱에는 없다. */
+  shell?: 'native';
   bridgeProtocol: number;
   /** raw 디바이스 인셋(부트스트랩 참조용). 직접 패딩 금지 — 웹은 잔여 인셋 모델로 산출(§2.7.1). */
   insets: Insets;

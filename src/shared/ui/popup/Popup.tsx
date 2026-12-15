@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useImmersive } from "@/shared/app-env";
 
 interface PopupProps {
   isOpen: boolean;
@@ -10,6 +11,9 @@ interface PopupProps {
 }
 
 export const Popup = ({ isOpen, onClose, direction = "center", children }: PopupProps) => {
+  // 앱의 탭바는 웹 위에 떠 있어서, 탭 화면에서 올라온 bottom 시트의 아래쪽(확인 버튼)을 가린다.
+  useImmersive(isOpen && direction === "bottom");
+
   if (!isOpen) {
     return null;
   }
