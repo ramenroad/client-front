@@ -50,6 +50,8 @@ const SHEET_CONTENT_DRAG_THRESHOLD_PX = 8
 const SHEET_CORNER_RADIUS_PX = 16
 // 앱이 끄는 동안 웹이 숨겨 둔 시트를 앱이 다시 보이라고 하지 않으면 스스로 보이는 시간(ms)
 const NATIVE_DRAG_SHOW_FALLBACK_MS = 1200
+// 시트 윗면과 그 위에 뜨는 지도 버튼 사이 거리(px)
+const FLOATING_GAP_PX = 16
 
 type SheetBounds = { minDvh: number; maxDvh: number; pxPerDvh: number }
 
@@ -73,6 +75,7 @@ export const useResultListOverlay = ({
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map())
   const sheetRef = useRef<HTMLElement | null>(null)
   const handleRef = useRef<HTMLElement | null>(null)
+  const floatingRef = useRef<HTMLElement | null>(null)
   const motionRef = useRef<SheetMotion | null>(null)
   const dragRef = useRef<DragState | null>(null)
   const contentDragRef = useRef<ContentDragCandidate | null>(null)
@@ -105,10 +108,16 @@ export const useResultListOverlay = ({
     if (node instanceof HTMLElement) {
       sheetRef.current = node
       motionRef.current = createSheetMotion(node)
+      motionRef.current.attach(floatingRef.current, FLOATING_GAP_PX)
       return
     }
     sheetRef.current = null
     motionRef.current = null
+  }, [])
+
+  const setFloatingRef = useCallback((node: unknown) => {
+    floatingRef.current = node instanceof HTMLElement ? node : null
+    motionRef.current?.attach(floatingRef.current, FLOATING_GAP_PX)
   }, [])
 
   const setHandleRef = useCallback((node: unknown) => {
@@ -354,6 +363,9 @@ export const useResultListOverlay = ({
       if (sheetRef.current) {
         sheetRef.current.style.visibility = ''
       }
+      if (floatingRef.current) {
+        floatingRef.current.style.visibility = ''
+      }
     }
 
     const unbind = bindNativeSheetDrag({
@@ -370,6 +382,10 @@ export const useResultListOverlay = ({
         }
         isNativeDraggingRef.current = true
         sheet.style.visibility = 'hidden'
+        // 앱은 시트만 그림으로 떠서 옮긴다. 버튼이 제자리에 남았다가 놓을 때 튀지 않게 같이 숨긴다.
+        if (floatingRef.current) {
+          floatingRef.current.style.visibility = 'hidden'
+        }
         await afterPaint()
         return true
       },
@@ -457,6 +473,7 @@ export const useResultListOverlay = ({
 
   return {
     sheetRef: setSheetRef,
+    floatingRef: setFloatingRef,
     isListCollapsed,
     isGrabbed,
     dragHandleProps: {

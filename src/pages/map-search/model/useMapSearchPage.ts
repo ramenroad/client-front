@@ -54,9 +54,6 @@ const DEFAULT_ZOOM = 14
 const DEFAULT_RADIUS = 3_000
 const MAP_FILTER_STORAGE_KEY = 'mapPageFilterOptions'
 const MAP_SHEET_HEIGHT_STORAGE_KEY = 'mapPageSheetHeight'
-// 시트는 앱바 바로 위(bottom-0)에 붙으므로 추가 하단 오프셋 없음.
-const MAP_SHEET_BOTTOM_OFFSET = 0
-const MAP_FLOATING_BUTTON_GAP = 16
 // 이 높이(dvh) 이상에서는 현재 위치 버튼을 숨긴다(시트가 화면 상단까지 올라온 상태).
 const MAP_CURRENT_LOCATION_BUTTON_HIDE_DVH = 70
 // 매장 포커스 시 하단시트에 가려지지 않도록 시트 높이의 절반만큼 화면 위로 올린다(보이는 지도 영역의 중앙 정렬).
@@ -583,9 +580,6 @@ export const useMapSearchPage = () => {
     : nearbyQuery.isFetching
   const isDetailSheetOpen = Boolean(detailSheetId)
   const shouldShowCurrentLocationButton = parseSheetDvh(resultSheetHeight) < MAP_CURRENT_LOCATION_BUTTON_HIDE_DVH
-  const currentLocationButtonBottom = `calc(${resultSheetHeight} + ${
-    MAP_SHEET_BOTTOM_OFFSET + MAP_FLOATING_BUTTON_GAP
-  }px)`
   // 포커스 좌표를 화면 중앙에서 위로 올릴 비율(뷰포트 높이 대비). NaverMap이 px로 환산해 적용한다.
   const focusOffsetRatio = (parseSheetDvh(resultSheetHeight) / 100) * MAP_FOCUS_LIFT_SHEET_FRACTION
 
@@ -1018,7 +1012,6 @@ export const useMapSearchPage = () => {
     resultSheetHeight,
     setResultSheetHeight,
     shouldShowCurrentLocationButton,
-    currentLocationButtonBottom,
     focusOffsetRatio,
     bookmarkedIds,
     isSavedMode,
