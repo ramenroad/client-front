@@ -95,6 +95,24 @@ export const goBack = (delta = -1) => {
   window.history.go(delta)
 }
 
+/**
+ * 지금 화면에 쌓인 step(지도의 매장 선택, 미니 상세 등)과 상관없이 화면째 닫고 앞 화면으로 돌아간다.
+ * history-sync가 pop 때 step 수만큼 history를 함께 되감는다. 앞 화면이 없으면 false를 돌려준다.
+ */
+export const leaveScreen = () => {
+  const { stack, stepCount } = navigationStore.getSnapshot()
+  if (!navigator || stack.length < 2) {
+    return false
+  }
+  // step이 하나뿐이면 보통 뒤로 가기와 같아서, iOS 앱이 화면을 밀어내는 움직임을 그대로 쓴다.
+  if (stepCount <= 1) {
+    goBack()
+    return true
+  }
+  navigator.actions.pop()
+  return true
+}
+
 /** react-router useNavigate 대체 — 경로 문자열 또는 음수 delta. */
 export const navigate = (to: string | number, options?: NavigateOptions) => {
   if (typeof to === 'number') {

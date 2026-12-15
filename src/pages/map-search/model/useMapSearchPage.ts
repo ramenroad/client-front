@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { goBack, navigationStore, useAppNavigate, useAppSearchParams } from '@/shared/navigation'
+import { leaveScreen, useAppNavigate, useAppSearchParams } from '@/shared/navigation'
 import { useNearbyRamenyasQuery, useRamenyaDetailQuery } from '@/entities/ramenya/api'
 import {
   checkBusinessStatus,
@@ -584,9 +584,9 @@ export const useMapSearchPage = () => {
   const focusOffsetRatio = (parseSheetDvh(resultSheetHeight) / 100) * MAP_FOCUS_LIFT_SHEET_FRACTION
 
   // 검색바 좌측 뒤로가기(지도 보기 상태). 되돌릴 웹 히스토리가 있으면 pop, 없으면(지도 탭 루트) 홈 탭으로.
+  // 검색창이 열린 동안은 SearchOverlay가 검색만 닫고 여기로 오지 않는다. 그 밖에는 매장 선택이나 미니 상세가 쌓여 있어도 지도를 나간다.
   const handleSearchBack = useCallback(() => {
-    if (navigationStore.getSnapshot().canGoBack) {
-      goBack()
+    if (leaveScreen()) {
       return
     }
     crossTabNavigate('/')

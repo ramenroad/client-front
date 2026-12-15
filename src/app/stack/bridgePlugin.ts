@@ -54,6 +54,7 @@ const sync = (stack: Stack) => {
     path,
     stack: alive.map(toStackEntry),
     canGoBack,
+    stepCount: current.steps.length,
   })
 
   // 웹 → 네이티브. emit은 순수 웹에서 no-op이라 분기가 필요 없다.
