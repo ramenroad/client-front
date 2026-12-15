@@ -103,6 +103,18 @@ export const openNativeMapHole = (hole: HTMLElement) => {
 
 const SPRITE_SCALE = 3
 
+/**
+ * SVG 루트의 width와 height를 바꾼다. viewBox는 그대로라 모양은 같고 그리는 크기만 커진다.
+ * WebKit은 SVG 이미지를 이 크기로 먼저 그린 뒤 캔버스에서 늘려서, 원래 크기 그대로면 마커가 흐려진다.
+ */
+const resizeSvg = (svg: string, width: number, height: number) => {
+  const doc = new DOMParser().parseFromString(svg.trim(), 'image/svg+xml')
+  const root = doc.documentElement
+  root.setAttribute('width', String(width))
+  root.setAttribute('height', String(height))
+  return new XMLSerializer().serializeToString(doc)
+}
+
 /** SVG를 PNG data URL로 바꾼다. 네이티브 지도가 마커 그림으로 쓴다. */
 export const rasterizeSvg = (svg: string, width: number, height: number) =>
   new Promise<string>((resolve, reject) => {
@@ -120,5 +132,6 @@ export const rasterizeSvg = (svg: string, width: number, height: number) =>
       resolve(canvas.toDataURL('image/png'))
     }
     image.onerror = () => reject(new Error('마커 그림을 읽지 못했습니다'))
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.trim())}`
+    const scaled = resizeSvg(svg, width * SPRITE_SCALE, height * SPRITE_SCALE)
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(scaled)}`
   })

@@ -119,6 +119,8 @@ export const NativeNaverMap = <T,>({
         case 'markerTap': {
           const marker = latest.current.markers.find((candidate) => candidate.id === event.id)
           if (marker) {
+            // 화면 전체를 다시 그린 뒤 effect가 보내기를 기다리지 않고 마커 그림부터 바꾼다.
+            invoke(BridgeMethods.mapSelect, { id: event.id }).catch(ignore)
             latest.current.onMarkerClick?.(marker.data)
           }
           break
