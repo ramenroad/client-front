@@ -54,7 +54,7 @@ const AppBar = () => {
 }
 
 const AppBarWrapper = render.div(
-  'box-border fixed bottom-0 left-1/2 -translate-x-1/2 w-388 h-62 bg-white border-0 border-t border-border border-solid shadow-[0_-4px_4px_-4px_rgba(0,0,0,0.08)] z-50',
+  'box-border fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-frame h-62 bg-white border-0 border-t border-border border-solid shadow-[0_-4px_4px_-4px_rgba(0,0,0,0.08)] z-50',
 )
 
 const AppBarContainer = render.div('flex items-center justify-center w-full h-full pt-6 pb-12 px-20 box-border')

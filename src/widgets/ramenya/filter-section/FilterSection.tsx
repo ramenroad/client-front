@@ -278,7 +278,7 @@ const FilterButton = render.button(
 
 const PopupWrapper = render.div('flex w-full flex-col gap-20')
 
-const SortPopupWrapper = render.div('box-border flex w-350 max-w-350 flex-col gap-20')
+const SortPopupWrapper = render.div('box-border flex w-full flex-col gap-20')
 
 const PopupHeader = render.div('box-border flex items-center justify-between')
 

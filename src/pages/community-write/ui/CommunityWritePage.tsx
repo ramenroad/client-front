@@ -192,7 +192,7 @@ const BodyTextarea = render.textarea(
 )
 
 const BottomTray = render.div(
-  'fixed bottom-0 left-1/2 z-20 flex w-390 -translate-x-1/2 flex-col gap-10 border-0 border-x border-t border-solid border-outline-muted bg-white px-20 py-12',
+  'fixed bottom-0 left-1/2 z-20 flex w-full max-w-frame -translate-x-1/2 flex-col gap-10 border-0 border-t border-solid border-outline-muted bg-white px-20 py-12 frame:border-x',
 )
 
 const ImageCount = render.div('font-12-m text-gray-400')

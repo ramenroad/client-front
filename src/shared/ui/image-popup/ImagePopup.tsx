@@ -82,13 +82,13 @@ const CloseButtonWrapper = render.div(
   "absolute top-10 left-20 flex items-center justify-center w-24 h-24 cursor-pointer",
 );
 
-const PopupContent = render.div("flex flex-col h-full w-390 relative gap-4 items-start justify-center");
+const PopupContent = render.div("flex flex-col h-full w-full max-w-frame relative gap-4 items-start justify-center");
 
 const ImageCounter = render.div("text-white font-16-sb");
 
 const Title = render.div("text-white font-16-sb");
 
-const PopUpImage = render.img("w-390 h-fit object-cover");
+const PopUpImage = render.img("w-full h-fit object-cover");
 
 const NavButtonLeft = render.button(
   "absolute top-1/2 -translate-y-1/2 left-4 transform bg-transparent border-none cursor-pointer",

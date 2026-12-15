@@ -117,7 +117,7 @@ const SkeletonBody = render.div('mt-8 h-18 w-full rounded-8 bg-border')
 const StatusBox = render.div('px-20 py-80 text-center font-16-r text-gray-500')
 
 // 버튼 SVG에 그림자용 10px 여백이 내장돼 있어, 우측 패딩 10px이면 원이 우측 20px에 위치.
-const FloatingWriteLayer = render.div('fixed bottom-82 left-1/2 z-30 flex w-390 -translate-x-1/2 justify-end pr-10')
+const FloatingWriteLayer = render.div('fixed bottom-82 left-1/2 z-30 flex w-full max-w-frame -translate-x-1/2 justify-end pr-10')
 
 const FloatingWriteButton = render.button(
   'flex cursor-pointer items-center justify-center border-none bg-transparent p-0 transition-transform hover:scale-105',

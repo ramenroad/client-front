@@ -49,7 +49,7 @@ const GroupListLocation = render.span(
   'box-border w-34 h-34 absolute top-0 -right-8 flex items-center justify-center font-12-sb text-white bg-orange rounded-full whitespace-nowrap text-ellipsis',
 )
 
-const GroupListImage = render.img('w-160 h-160 rounded-8 border border-solid border-gray-100')
+const GroupListImage = render.img('box-border aspect-square w-full rounded-8 border border-solid border-gray-100 object-cover')
 
 const GroupListRoundedImage = render.img('w-120 h-120 rounded-full')
 

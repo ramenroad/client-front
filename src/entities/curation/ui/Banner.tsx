@@ -57,7 +57,7 @@ export const Banner = ({ banners, currentIndex, onBannerClick, onMoreClick, onSl
 
 const Wrapper = render.div('relative flex w-full overflow-hidden')
 
-const SwiperWrapper = render.div('w-350 h-140 relative')
+const SwiperWrapper = render.div('relative aspect-[350/140] w-full min-w-0')
 
 const BannerImage = render.img('w-full h-full object-cover rounded-8 cursor-pointer')
 

@@ -47,7 +47,7 @@ const Overlay = styled.div<{ direction: "center" | "bottom" }>(({ direction }) =
       },
 ]);
 
-// bottom 시트는 화면 폭을 꽉 채워야 하므로 width 100%(최대 390) 부여. center는 내용 폭 유지.
+// bottom 시트는 화면 폭을 꽉 채워야 하므로 width 100%(최대 프레임 폭) 부여. center는 내용 폭 유지.
 const PopupWrapper = styled.main<{ direction: "center" | "bottom" }>(({ direction }) =>
-  direction === "bottom" ? { width: "100%", maxWidth: "390px" } : {},
+  direction === "bottom" ? { width: "100%", maxWidth: "var(--container-frame)" } : {},
 );
