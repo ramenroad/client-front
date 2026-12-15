@@ -3,8 +3,12 @@ import type { StackflowReactPlugin } from '@stackflow/react'
 import { resolveActiveTab } from '@/shared/app-env'
 import { BridgeTopics, emit } from '@/shared/bridge'
 import {
+  ACTIVITY_ROUTES,
   buildActivityPath,
+  holdForSlideIn,
+  isNativeSlide,
   setNavigationSnapshot,
+  setSlideBackAllowed,
   type ActivityName,
   type StackEntry,
 } from '@/shared/navigation'
@@ -61,6 +65,8 @@ const sync = (stack: Stack) => {
   })
   // G5: 웹이 뒤로가기를 처리할 수 있으면 네이티브가 백버튼/스와이프를 웹에 위임한다.
   emit(BridgeTopics.backState, { canHandle: canGoBack })
+  // 앱이 밀어 돌아갈 수 있는 것은 앞 화면이 있고 step이 쌓이지 않았을 때다. 지도는 가로 끌기가 지도를 옮긴다.
+  setSlideBackAllowed(alive.length > 1 && current.steps.length === 1 && !ACTIVITY_ROUTES[name].fullBleed)
 }
 
 /**
@@ -76,5 +82,15 @@ export const bridgePlugin = (): StackflowReactPlugin => () => ({
   },
   onChanged({ actions }) {
     sync(actions.getStack())
+  },
+  onBeforePush({ actionParams, actions }) {
+    if (!isNativeSlide() || actionParams.skipEnterActiveState) {
+      return
+    }
+    const alive = aliveActivities(actions.getStack())
+    const top = alive[alive.length - 1]
+    if (top) {
+      holdForSlideIn(top.id, actionParams.activityId)
+    }
   },
 })

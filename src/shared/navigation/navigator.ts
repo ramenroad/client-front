@@ -1,5 +1,6 @@
 import type { ActivityBaseParams } from '@stackflow/config'
 import type { Actions, StepActions } from '@stackflow/react'
+import { slideBackNatively } from './nativeSlide'
 import { navigationStore } from './navigationStore'
 import { matchActivityPath } from './path'
 import { ACTIVITY_ROUTES } from './routes'
@@ -88,6 +89,9 @@ export const navigateToPath = (to: string, options?: NavigateOptions) => {
  * (지도 상세 시트처럼 step으로 쌓인 상태도 자연히 닫힌다). pop()을 직접 부르면 step이 무시된다.
  */
 export const goBack = (delta = -1) => {
+  if (delta === -1 && slideBackNatively()) {
+    return
+  }
   window.history.go(delta)
 }
 

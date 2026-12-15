@@ -1,8 +1,11 @@
 import { defineConfig } from '@stackflow/config'
-import { ACTIVITY_NAMES, ACTIVITY_ROUTES, pathParamKeys, type ActivityName } from '@/shared/navigation'
+import { ACTIVITY_NAMES, ACTIVITY_ROUTES, isNativeSlide, pathParamKeys, type ActivityName } from '@/shared/navigation'
 
-/** push/pop 전환 시간(ms). basic-ui(cupertino/android) 애니메이션과 스택 코어가 공유한다. */
-export const TRANSITION_DURATION = 270
+/**
+ * push/pop 전환 시간(ms). basic-ui(cupertino/android) 애니메이션과 스택 코어가 공유한다.
+ * 네이티브 iOS 앱에서는 화면이 옮겨지는 것을 앱이 그려서 웹은 바로 바꾼다(shared/navigation/nativeSlide.ts).
+ */
+export const TRANSITION_DURATION = isNativeSlide() ? 0 : 270
 
 const mapKeys = (
   params: Record<string, string | undefined>,
