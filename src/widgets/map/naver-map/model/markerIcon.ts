@@ -98,6 +98,29 @@ const SELECTED_MARKER_SVG = `
 
 const INACTIVE_SELECTED_MARKER_SVG = SELECTED_MARKER_SVG.replace('fill="#FF5E00"', 'fill="#838383"')
 
+/**
+ * 네이티브 지도에 올릴 핀 그림. 네이티브 지도는 HTML 마커를 못 그려서 핀만 그림으로 보내고 이름은 지도가 직접 쓴다.
+ * width와 height는 SVG 크기이고, labelTop은 createMarkerLabel이 이름을 두는 자리(마커 상자 아래에서 3px, 줄 높이 14px)다.
+ */
+const toNativeSprite = (key: string, svg: string, width: number, height: number, box: MarkerDimensions) => ({
+  key,
+  svg,
+  width,
+  height,
+  anchorX: box.anchorX / width,
+  anchorY: box.anchorY / height,
+  captionOffset: box.height - 17 - height,
+})
+
+export const NATIVE_MARKER_SPRITES = [
+  toNativeSprite('normal', NORMAL_MARKER_SVG, 38, 45, MARKER_DIMENSIONS.normal),
+  toNativeSprite('inactive', INACTIVE_MARKER_SVG, 39, 46, MARKER_DIMENSIONS.inactive),
+  toNativeSprite('selected', SELECTED_MARKER_SVG, 56, 67, MARKER_DIMENSIONS.selected),
+  toNativeSprite('inactive-selected', INACTIVE_SELECTED_MARKER_SVG, 56, 67, MARKER_DIMENSIONS.selected),
+]
+
+export const NATIVE_MARKER_CAPTION = { size: 12, color: '#333333', haloColor: '#ffffff' }
+
 const escapeHtml = (value: string) => {
   return value
     .replaceAll('&', '&amp;')
