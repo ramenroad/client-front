@@ -18,6 +18,8 @@ export interface NavigationSnapshot {
   stack: readonly StackEntry[]
   /** 웹이 뒤로가기를 처리할 수 있는가 — 액티비티가 2장 이상이거나 step이 쌓여 있음. */
   canGoBack: boolean
+  /** 지금 화면에 쌓인 step 수. 처음 들어온 것도 하나로 센다. */
+  stepCount: number
 }
 
 /**
@@ -42,6 +44,7 @@ const readInitialSnapshot = (): NavigationSnapshot => {
     path: buildActivityPath(name, params),
     stack: [{ id: 'initial', name, params }],
     canGoBack: false,
+    stepCount: 1,
   }
 }
 
