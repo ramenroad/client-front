@@ -125,7 +125,7 @@ const Container = render.div('flex flex-col items-center justify-center gap-40 p
 
 const RamenroadLogoWrapper = render.div('flex items-center justify-center p-10 mb-[-30px]')
 
-const BannerWrapper = render.div('flex relative')
+const BannerWrapper = render.div('relative flex w-full')
 
 const GenrePathContainer = render.div('grid grid-cols-4 gap-x-14 gap-y-12')
 
@@ -138,7 +138,7 @@ const MyLocationBadge = render.button(
 )
 
 const LocationSwiperContainer = styled.div<{ $isDragging: boolean }>(({ $isDragging }) => ({
-  width: '350px',
+  width: '100%',
   display: 'flex',
   alignItems: 'center',
   gap: '5px',
@@ -156,10 +156,10 @@ const LocationSwiperContainer = styled.div<{ $isDragging: boolean }>(({ $isDragg
   },
 }))
 
-const GroupSwiperContainer = render.div('w-350')
+const GroupSwiperContainer = render.div('w-full min-w-0')
 
 const SearchInputWrapper = render.button(
-  'mb-[-20px] flex h-48 w-350 cursor-pointer items-center gap-4 rounded-full border-[1.2px] border-solid border-orange bg-white px-16 shadow-none outline-none',
+  'mb-[-20px] box-border flex h-48 w-full cursor-pointer items-center gap-4 rounded-full border-[1.2px] border-solid border-orange bg-white px-16 shadow-none outline-none',
 )
 
 const SearchPlaceholder = render.span('font-16-r text-gray-400')

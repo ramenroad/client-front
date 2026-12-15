@@ -770,7 +770,7 @@ const DetailMapSection = ({
 
 const PageWrapper = render.extend(PageLayout, 'items-center justify-center pb-40')
 
-const PageContainer = render.div('flex w-full max-w-390 flex-col bg-white')
+const PageContainer = render.div('flex w-full max-w-frame flex-col bg-white')
 
 const HeaderBox = render.div('flex flex-col')
 

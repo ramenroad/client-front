@@ -61,6 +61,19 @@ export const measureNativeMapLayout = (hole: HTMLElement): NativeMapLayout | nul
   return { frame, blocks }
 }
 
+const clearBackground = (element: HTMLElement) => {
+  const value = element.style.getPropertyValue('background')
+  const priority = element.style.getPropertyPriority('background')
+  element.style.setProperty('background', 'transparent', 'important')
+  return () => {
+    if (value) {
+      element.style.setProperty('background', value, priority)
+    } else {
+      element.style.removeProperty('background')
+    }
+  }
+}
+
 /**
  * 지도 칸의 조상들이 칠한 배경을 비워서 웹뷰 밑에 깔린 네이티브 지도가 비쳐 보이게 한다. 되돌리는 함수를 돌려준다.
  */
@@ -68,17 +81,15 @@ export const openNativeMapHole = (hole: HTMLElement) => {
   const restores: Array<() => void> = []
 
   for (let node: HTMLElement | null = hole; node; node = node.parentElement) {
-    const element = node
-    const value = element.style.getPropertyValue('background')
-    const priority = element.style.getPropertyPriority('background')
-    element.style.setProperty('background', 'transparent', 'important')
-    restores.push(() => {
-      if (value) {
-        element.style.setProperty('background', value, priority)
-      } else {
-        element.style.removeProperty('background')
-      }
-    })
+    restores.push(clearBackground(node))
+  }
+
+  // 화면 종이(paper) 뒤에 깔린 Stackflow의 dim은 조상이 아니라서 위에서 안 잡힌다. 종이가 투명해지면 지도 위에 회색으로 비친다.
+  const dim = hole
+    .closest('[data-stackflow-component-name="AppScreen"]')
+    ?.querySelector<HTMLElement>(':scope > [data-part="dim"]')
+  if (dim) {
+    restores.push(clearBackground(dim))
   }
 
   return () => restores.forEach((restore) => restore())

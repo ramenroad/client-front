@@ -5,6 +5,10 @@
 @theme {
   --spacing: 1px;
 
+  /* 화면 프레임의 최대 폭. 이보다 좁은 기기에서는 프레임이 화면을 꽉 채운다. */
+  --container-frame: 500px;
+  --breakpoint-frame: 501px;
+
   --color-white: #ffffff;
   --color-black: #111111;
 

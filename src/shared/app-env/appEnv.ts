@@ -83,6 +83,14 @@ const applyCssVars = (env: AppEnv) => {
   s.setProperty('--safe-right', `${env.safeRight}px`)
 }
 
+// 웹뷰가 두 손가락 손짓으로 페이지를 확대하면 웹뷰 밑에 깔린 네이티브 지도와 웹 화면의 자리가 어긋난다.
+const lockPageZoom = () => {
+  const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')
+  if (viewport && !viewport.content.includes('user-scalable')) {
+    viewport.content = `${viewport.content}, maximum-scale=1.0, user-scalable=no`
+  }
+}
+
 /** <html> class + CSS 변수 동기화. 마운트 시 1회 + env 변경 시 호출. */
 export function applyAppEnvToDom(env: AppEnv = state) {
   if (typeof document === 'undefined') {
@@ -94,6 +102,9 @@ export function applyAppEnvToDom(env: AppEnv = state) {
   el.classList.toggle('is-ios', env.platform === 'ios')
   el.classList.toggle('is-android', env.platform === 'android')
   applyCssVars(env)
+  if (env.isApp) {
+    lockPageZoom()
+  }
 }
 
 // 모듈 로드 시점(=첫 페인트 전)에 class/CSS 변수를 적용해, 마운트 effect를 기다리며 한 프레임 깜빡이는 것을 막는다.

@@ -109,7 +109,7 @@ const MenuBoardImagesPage = () => {
 
 const Wrapper = render.extend(PageLayout, 'pb-40')
 
-const Header = render.div('flex w-full max-w-390 flex-col')
+const Header = render.div('flex w-full max-w-frame flex-col')
 
 const ImageContainer = render.div('grid grid-cols-3 gap-1')
 
