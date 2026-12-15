@@ -64,7 +64,8 @@ export const LevelGuideSheet = ({ isOpen, onClose }: LevelGuideSheetProps) => {
   )
 }
 
-const SheetLayout = render.extend(BottomPopupLayout, 'max-h-[80vh] gap-12 overflow-y-auto pt-24')
+// 높이를 넘겨 스크롤할 때 flex 자식이 줄어들면 확인 버튼이 납작해져서, 자식은 제 높이를 지키고 시트가 스크롤되게 한다.
+const SheetLayout = render.extend(BottomPopupLayout, 'max-h-[80vh] gap-12 overflow-y-auto pt-24 [&>*]:shrink-0')
 
 const SheetTitle = render.h2('m-0 font-18-b text-gray-900')
 
