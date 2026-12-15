@@ -16,8 +16,15 @@ import {
 declare global {
   interface Window {
     __RAISING_APP__?: RaisingAppGlobal
-    __RAISING_BRIDGE__?: { receive: (envelope: BridgeEnvelope) => void }
+    __RAISING_BRIDGE__?: {
+      receive: (envelope: BridgeEnvelope) => void
+      // 네이티브 iOS 앱이 화면을 옮기면서 부른다(shared/navigation/nativeSlide.ts).
+      swipeBack?: (phase: 'begin' | 'back' | 'stay') => Promise<boolean>
+      slideIn?: () => Promise<boolean>
+    }
     ReactNativeWebView?: { postMessage: (msg: string) => void }
+    RaisingNative?: { postMessage: (msg: string) => void }
+    webkit?: { messageHandlers?: { raising?: { postMessage: (msg: string) => void } } }
   }
 }
 
@@ -43,8 +50,10 @@ export const getAppGlobal = (): RaisingAppGlobal | undefined =>
 export const has = (method: string) =>
   isInApp() && Boolean(window.__RAISING_APP__?.capabilities?.includes(method))
 
+// 네이티브 iOS 앱, 네이티브 Android 앱, React Native 앱 순서로 찾는다. 네이티브 앱은 ReactNativeWebView도 같은 곳으로 이어 둔다.
 const postToNative = (envelope: BridgeEnvelope) => {
-  window.ReactNativeWebView?.postMessage(JSON.stringify(envelope))
+  const target = window.webkit?.messageHandlers?.raising ?? window.RaisingNative ?? window.ReactNativeWebView
+  target?.postMessage(JSON.stringify(envelope))
 }
 
 /** 요청-응답. 미지원이면 즉시 E_UNSUPPORTED reject → 호출부가 폴백 선택. */
@@ -121,5 +130,5 @@ export function installBridge() {
     return
   }
   installed = true
-  window.__RAISING_BRIDGE__ = { receive }
+  window.__RAISING_BRIDGE__ = { ...window.__RAISING_BRIDGE__, receive }
 }
