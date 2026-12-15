@@ -15,6 +15,8 @@ type SlideResult = { moved?: boolean } | undefined
 // 앱이 0.4초 안에 답을 못 받으면 그냥 밀어 넣는다. 그보다 조금 뒤에는 웹도 스스로 새 화면을 보인다.
 const SELF_REVEAL_MS = 600
 const BACK_WAIT_MS = 1000
+// 앱은 back 답을 1.2초까지 기다린다. 스택 변경과 화면 정리를 합쳐 그 안에 끝낸다.
+const SETTLE_WAIT_MS = 400
 
 const screenSelector = (activityId: string) =>
   `[data-stackflow-component-name="AppScreen"][data-stackflow-activity-id="${CSS.escape(activityId)}"]`
@@ -94,6 +96,38 @@ const slideIn = async () => {
   return true
 }
 
+let swipePair: { underId: string; topId: string } | null = null
+
+/**
+ * 스택이 바뀐 뒤에도 Stackflow는 useDeferredValue로 화면을 늦게 그린다. 위 화면이 빠지고
+ * 밑 화면의 숨김(display:none)과 cupertino 이동값이 풀리기 전에 깔아 둔 스타일을 걷으면,
+ * 몇 프레임 동안 떠난 화면이 다시 보이거나 앞 화면이 왼쪽으로 밀린 채 보인다.
+ */
+const isSettled = ({ underId, topId }: { underId: string; topId: string }) => {
+  if (document.querySelector(screenSelector(topId))) {
+    return false
+  }
+  const under = document.querySelector<HTMLElement>(screenSelector(underId))
+  if (!under) {
+    return true
+  }
+  const paper = under.querySelector<HTMLElement>(':scope > [data-part="paper"]')
+  return under.style.display !== 'none' && !paper?.style.transform
+}
+
+const waitForSettled = (pair: { underId: string; topId: string }) =>
+  new Promise<void>((resolve) => {
+    const deadline = performance.now() + SETTLE_WAIT_MS
+    const check = () => {
+      if (isSettled(pair) || performance.now() > deadline) {
+        resolve()
+        return
+      }
+      requestAnimationFrame(check)
+    }
+    check()
+  })
+
 const waitForStackChange = () =>
   new Promise<void>((resolve) => {
     const done = () => {
@@ -112,15 +146,21 @@ const swipeBack = async (phase: 'begin' | 'back' | 'stay') => {
       return false
     }
     revealPushed?.()
-    showUnder(stack[stack.length - 2].id, stack[stack.length - 1].id)
+    swipePair = { underId: stack[stack.length - 2].id, topId: stack[stack.length - 1].id }
+    showUnder(swipePair.underId, swipePair.topId)
     await afterPaint()
     return true
   }
 
+  const pair = swipePair
+  swipePair = null
   if (phase === 'back') {
     const changed = waitForStackChange()
     window.history.go(-1)
     await changed
+    if (pair) {
+      await waitForSettled(pair)
+    }
   }
 
   clearUnder()
