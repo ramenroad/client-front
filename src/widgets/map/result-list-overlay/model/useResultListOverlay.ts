@@ -356,23 +356,28 @@ export const useResultListOverlay = ({
   )
 
   // 앱이 손잡이를 끄는 동안의 약속. 시트를 숨겨 두고, 앱이 놓은 높이로 다시 그린 뒤 보인다.
+  // 숨길 때 visibility를 쓰면 다시 보일 때 WebKit이 시트를 처음부터 다시 그려 한 순간 하얗게 비어서, 그린 것을 남겨 두는 opacity를 쓴다.
   useEffect(() => {
-    const show = () => {
-      window.clearTimeout(nativeShowTimerRef.current)
-      isNativeDraggingRef.current = false
-      if (sheetRef.current) {
-        sheetRef.current.style.visibility = ''
-      }
-      if (floatingRef.current) {
-        floatingRef.current.style.visibility = ''
+    const setHidden = (hidden: boolean) => {
+      const sheet = sheetRef.current
+      if (sheet) {
+        sheet.style.opacity = hidden ? '0' : ''
+        sheet.style.pointerEvents = hidden ? 'none' : ''
       }
     }
 
+    const show = () => {
+      window.clearTimeout(nativeShowTimerRef.current)
+      isNativeDraggingRef.current = false
+      setHidden(false)
+    }
+
     const unbind = bindNativeSheetDrag({
-      begin: async (x, y) => {
+      begin: async (x, y, expand) => {
         const sheet = sheetRef.current
         const handle = handleRef.current
-        if (!sheet || !handle || dragRef.current || motionRef.current?.isMoving() || isNativeDraggingRef.current) {
+        const motion = motionRef.current
+        if (!sheet || !handle || !motion || dragRef.current || motion.isMoving() || isNativeDraggingRef.current) {
           return false
         }
         // 손잡이 위에 다른 것(모달 등)이 떠 있으면 앱이 가로채지 않게 한다. 시트 바로 위 여백은 앱이 손잡이로 친다.
@@ -381,11 +386,21 @@ export const useResultListOverlay = ({
           return false
         }
         isNativeDraggingRef.current = true
-        sheet.style.visibility = 'hidden'
-        // 앱은 시트만 그림으로 떠서 옮긴다. 버튼이 제자리에 남았다가 놓을 때 튀지 않게 같이 숨긴다.
-        if (floatingRef.current) {
-          floatingRef.current.style.visibility = 'hidden'
+        if (expand) {
+          // 위로 펼칠 때 드러날 리스트까지 앱의 그림에 담기게 상한 높이로 펼친다. 펼치는 순간은 앱이 그림으로 가린다.
+          flushSync(() => setIsMoving(true))
+          motion.rest(latest.current.maxDvh)
+        } else {
+          setHidden(true)
         }
+        await afterPaint()
+        return true
+      },
+      hide: async () => {
+        if (!isNativeDraggingRef.current) {
+          return false
+        }
+        setHidden(true)
         await afterPaint()
         return true
       },
@@ -399,6 +414,7 @@ export const useResultListOverlay = ({
         aimDvhRef.current = snappedDvh
         motion.rest(snappedDvh)
         flushSync(() => {
+          setIsMoving(false)
           setRestingDvh(snappedDvh)
           changeHeight(toSheetDvh(snappedDvh))
         })

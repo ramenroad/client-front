@@ -33,8 +33,14 @@ export const afterPaint = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
 
 type SheetDragHandlers = {
-  /** 앱이 끌기를 시작한다. 그 자리가 정말 손잡이일 때만 시트를 숨기고 true를 돌려준다. */
-  begin: (x: number, y: number) => Promise<boolean>
+  /**
+   * 앱이 끌기를 시작한다. 그 자리가 정말 손잡이일 때만 true를 돌려준다.
+   * expand면 앱이 펼친 모습을 그림으로 뜰 수 있게 시트를 상한 높이로 펼쳐 두고, 숨기는 것은 hide를 기다린다.
+   * expand가 없는 옛 앱에는 바로 숨긴다.
+   */
+  begin: (x: number, y: number, expand: boolean) => Promise<boolean>
+  /** 앱이 펼친 모습을 떴다. 시트를 숨긴다. */
+  hide: () => Promise<boolean>
   /** 앱이 시트를 놓은 높이(px). 숨긴 채로 그 높이에 맞춰 다시 그린다. */
   end: (height: number) => Promise<boolean>
   /** 앱이 그림을 걷기 직전이다. 시트를 다시 보인다. */
@@ -46,10 +52,15 @@ export const bindNativeSheetDrag = (handlers: SheetDragHandlers) => {
   if (typeof window === 'undefined' || !isNativeSheetDrag()) {
     return () => {}
   }
-  const sheetDrag = async (phase: 'begin' | 'end' | 'show', params: { x?: number; y?: number; height?: number } = {}) => {
+  const sheetDrag = async (
+    phase: 'begin' | 'hide' | 'end' | 'show',
+    params: { x?: number; y?: number; expand?: boolean; height?: number } = {},
+  ) => {
     switch (phase) {
       case 'begin':
-        return handlers.begin(params.x ?? -1, params.y ?? -1)
+        return handlers.begin(params.x ?? -1, params.y ?? -1, params.expand === true)
+      case 'hide':
+        return handlers.hide()
       case 'end':
         return typeof params.height === 'number' ? handlers.end(params.height) : false
       case 'show':

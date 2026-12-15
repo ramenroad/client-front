@@ -22,7 +22,10 @@ declare global {
       swipeBack?: (phase: 'begin' | 'back' | 'stay') => Promise<boolean>
       slideIn?: () => Promise<boolean>
       // 네이티브 iOS 앱이 지도 시트 손잡이를 끌면서 부른다(widgets/map/result-list-overlay/model/nativeSheetDrag.ts).
-      sheetDrag?: (phase: 'begin' | 'end' | 'show', params?: { x?: number; y?: number; height?: number }) => Promise<boolean>
+      sheetDrag?: (
+        phase: 'begin' | 'hide' | 'end' | 'show',
+        params?: { x?: number; y?: number; expand?: boolean; height?: number },
+      ) => Promise<boolean>
     }
     ReactNativeWebView?: { postMessage: (msg: string) => void }
     RaisingNative?: { postMessage: (msg: string) => void }
